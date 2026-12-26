@@ -28,11 +28,11 @@
     header {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       justify-content: space-between;
       padding: 12px 16px;
-      background: rgba(8, 22, 36, 0.9);
+      background: rgba(8, 22, 36, 0.92);
       border-bottom: 1px solid var(--line);
       position: sticky;
       top: 0;
@@ -40,35 +40,37 @@
     }
     .brand h1 { margin: 0; font-size: 18px; }
     .brand small { color: var(--muted); display: block; font-size: 12px; }
-    .hud { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .hud { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .pill {
       background: var(--panel);
       border: 1px solid var(--line);
       padding: 6px 10px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
     }
     button, input {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--line);
       border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 13px;
+      padding: 7px 10px;
+      font-size: 12px;
       font-weight: 600;
     }
     button { cursor: pointer; }
     button:hover { border-color: var(--accent); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary { background: #0284c7; border-color: #38bdf8; }
     button.active { background: #0f766e; border-color: #34d399; }
-    input { width: 130px; outline: none; }
+    button.danger-btn { background: #7f1d1d; border-color: #f87171; }
+    input { width: 125px; outline: none; }
     .layout {
       display: grid;
-      grid-template-columns: 1fr 350px;
+      grid-template-columns: 1fr 355px;
       gap: 14px;
       padding: 14px;
-      max-width: 1420px;
+      max-width: 1440px;
       margin: 0 auto;
     }
     @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
@@ -95,21 +97,55 @@
       touch-action: none;
     }
     canvas.dragging { cursor: grabbing; }
+
+    .status-dashboard {
+      margin-top: 8px;
+      background: rgba(7, 27, 43, 0.85);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .status-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .meter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 640px) { .meter-grid { grid-template-columns: 1fr; } }
+    .meter-box {
+      background: rgba(14, 34, 53, 0.85);
+      border: 1px solid rgba(125, 211, 252, 0.16);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+    .meter-head { display: flex; justify-content: space-between; margin-bottom: 4px; font-weight: 700; }
+    .bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .bar > i { display: block; height: 100%; border-radius: 999px; transition: width 0.25s; }
     .info-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-top: 8px;
     }
     @media (max-width: 720px) { .info-grid { grid-template-columns: repeat(2, 1fr); } }
     .info-box {
-      background: rgba(7, 27, 43, 0.78);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 8px 10px;
+      background: rgba(14, 34, 53, 0.72);
+      border: 1px solid rgba(125, 211, 252, 0.16);
+      border-radius: 9px;
+      padding: 7px 9px;
       font-size: 12px;
     }
     .info-box strong { display: block; color: var(--muted); font-size: 11px; margin-bottom: 2px; }
+
     .compat-banner {
       margin-top: 8px;
       padding: 8px 10px;
@@ -119,9 +155,9 @@
       background: rgba(7, 27, 43, 0.72);
     }
     .compat-banner.warn {
-      border-color: rgba(248, 113, 113, 0.65);
+      border-color: rgba(248, 113, 113, 0.7);
       color: #fecaca;
-      background: rgba(127, 29, 29, 0.35);
+      background: rgba(127, 29, 29, 0.42);
     }
     .toolbar {
       display: flex;
@@ -175,7 +211,7 @@
       gap: 8px;
       font-size: 12px;
     }
-    .coupon-row, .name-row { display: flex; gap: 6px; }
+    .coupon-row, .name-row, .food-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .log {
       font-size: 12px;
       color: var(--muted);
@@ -199,7 +235,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 16px;
@@ -232,18 +268,21 @@
     <div class="brand">
       <div>
         <h1>🐠 아쿠아 라이프 v2.5</h1>
-        <small>어항 정보칸 · 추천 수중생물 · 5분 3회 네이밍 · NPC 장터 · 5초 배송가속</small>
+        <small>유한 먹이 재고 · 수질/스트레스 모니터 · 여과/LED 필수 · 예쁜 조형물 · 5초 배송가속</small>
       </div>
     </div>
     <div class="hud">
       <div class="pill" id="coinsEl">💰 500</div>
+      <div class="pill" id="foodEl">🌾 먹이 20</div>
       <div class="pill" id="breedInfoEl">🧬 번식 대기</div>
-      <div class="pill" id="nameChargeEl">🏷️ 이름 3/3 (5:00)</div>
+      <div class="pill" id="nameChargeEl">🏷️ 이름 3/3</div>
       <button id="patchBtn">업데이트 내역</button>
-      <button id="feedBtn">🍖 먹이주기</button>
+      <button id="feedBtn" class="primary">🍖 먹이주기 (5알)</button>
+      <button id="filterToggleBtn" class="active">💧 여과기 ON</button>
+      <button id="ledToggleBtn" class="active">💡 LED 조명 ON</button>
       <button id="editModeBtn" class="active">✋ 배치/이동 모드</button>
-      <button id="rotateBtn">↻ 선택 회전</button>
-      <button id="deleteBtn">🗑 선택 삭제</button>
+      <button id="rotateBtn">↻ 회전</button>
+      <button id="deleteBtn">🗑 삭제</button>
       <button id="resetSaveBtn">초기화</button>
     </div>
   </header>
@@ -253,17 +292,36 @@
       <div class="tank-tabs" id="tankTabs"></div>
       <canvas id="tankCanvas" width="1120" height="630"></canvas>
 
-      <!-- 어항 정보 칸 복구 -->
-      <div class="info-grid">
-        <div class="info-box"><strong>어항 요약</strong><span id="infoTankSummary">-</span></div>
-        <div class="info-box"><strong>번식 상태</strong><span id="infoBreedSummary">-</span></div>
-        <div class="info-box"><strong>선택 대상</strong><span id="infoSelected">-</span></div>
-        <div class="info-box"><strong>합사 위험</strong><span id="infoRiskSummary">-</span></div>
+      <div class="status-dashboard">
+        <div class="status-top">
+          <strong>📊 어항 정보 · 수질 &amp; 스트레스 모니터</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="waterChangeBtn">🔄 환수 (+25%)</button>
+            <button id="buyFilterBtn">⚙️ 여과기 업그레이드 (120)</button>
+            <button id="buyLedBtn">🌈 LED 업그레이드 (100)</button>
+          </div>
+        </div>
+        <div class="meter-grid">
+          <div class="meter-box">
+            <div class="meter-head"><span>💧 수질 (여과 필수)</span><span id="waterValEl">100%</span></div>
+            <div class="bar"><i id="waterBarEl" style="width:100%; background:#34d399;"></i></div>
+          </div>
+          <div class="meter-box">
+            <div class="meter-head"><span>💢 평균 스트레스</span><span id="stressValEl">0%</span></div>
+            <div class="bar"><i id="stressBarEl" style="width:0%; background:#fbbf24;"></i></div>
+          </div>
+        </div>
+        <div class="info-grid">
+          <div class="info-box"><strong>어항 요약</strong><span id="infoTankSummary">-</span></div>
+          <div class="info-box"><strong>장비 상태</strong><span id="infoEquipSummary">-</span></div>
+          <div class="info-box"><strong>선택 대상</strong><span id="infoSelected">-</span></div>
+          <div class="info-box"><strong>번식·위험</strong><span id="infoRiskSummary">-</span></div>
+        </div>
       </div>
 
       <div class="compat-banner" id="compatBanner">✅ 합사 상태 양호</div>
       <div class="toolbar">
-        <span>💡 생물 클릭 시 선택 &amp; 이름 짓기 가능 · 구조물 드래그 배치 · 실제 유저 경매는 서버가 없어 NPC 장터 입찰로 대체</span>
+        <span>💡 먹이는 코인으로 산 만큼만 급여 · 여과기 OFF 시 수질 급락 → 폐사 · 산호/아치교/유리성/모스볼 드래그 배치</span>
       </div>
     </div>
 
@@ -274,6 +332,14 @@
           <div class="cat-tabs" id="catTabs" style="margin:0;"></div>
         </h2>
         <div class="shop-grid" id="shopGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2>🌾 먹이 구매 (유한 재고)</h2>
+        <div class="food-row">
+          <button class="primary" id="buyFoodBtn">사료 15알 구매 (💰 25)</button>
+          <span style="font-size:12px; color:var(--muted); align-self:center;" id="foodStockText">남은 재고: 20</span>
+        </div>
       </div>
 
       <div class="card">
@@ -303,7 +369,7 @@
       </div>
 
       <div class="card">
-        <h2>📜 번식 &amp; 합사 로그</h2>
+        <h2>📜 번식 · 수질 · 합사 로그</h2>
         <div class="log" id="logEl"></div>
       </div>
     </div>
@@ -313,10 +379,10 @@
     <div class="modal">
       <h2>✨ 아쿠아 라이프 v2.5 업데이트 내역</h2>
       <ul>
-        <li><b>어항 정보 칸</b> 복구 (개체·번식·선택 대상·위험도 표시)</li>
-        <li>추천 수중생물 추가: <b>코리도라스, 제브라 다니오, 오토싱클러스, 해파리, 복어</b></li>
-        <li><b>5분마다 3번</b> 생물 이름 짓기 충전 시스템 추가</li>
-        <li>정적 페이지 한계로 실시간 유저 거래 대신 <b>NPC 로컬 장터</b> 추가</li>
+        <li><b>먹이 무한 버그 수정:</b> 코인으로 산 사료 재고만큼만 급여 가능</li>
+        <li>어항 정보창에 <b>수질·스트레스 게이지</b> 및 여과/LED 상태 추가</li>
+        <li><b>여과기·LED 필수:</b> 여과기 OFF/미보유 시 수질 급락으로 폐사</li>
+        <li>예쁜 조형물 추가: <b>산호 군락, 수중 아치교, 아쿠아 유리성, 모스볼 정원</b></li>
       </ul>
       <div class="modal-footer">
         <div>쿠폰 코드: <span class="code-chip" id="modalCode" title="클릭해서 바로 적용">dyzonzal</span></div>
@@ -331,14 +397,17 @@ const COUPON_CODE = 'dyzonzal';
 const DELIVERY_DURATION_MS = 5000;
 const BREED_INTERVAL_MS = 25000;
 const PREDATION_INTERVAL_MS = 9000;
-const NAME_REFILL_MS = 5 * 60 * 1000; // 5분
+const ECO_TICK_MS = 2000;
+const NAME_REFILL_MS = 5 * 60 * 1000;
 const NAME_MAX_CHARGES = 3;
+const FOOD_PACK_PRICE = 25;
+const FOOD_PACK_AMOUNT = 15;
 
 const CATEGORIES = [
   { id: 'all', label: '전체' },
   { id: 'fish', label: '물고기' },
   { id: 'special', label: '특수·새우·추천' },
-  { id: 'decor', label: '구조물' }
+  { id: 'decor', label: '예쁜 조형물' }
 ];
 
 const CATALOG = [
@@ -358,6 +427,10 @@ const CATALOG = [
   { id: 'axolotl', name: '우파루파', cat: 'special', kind: 'axolotl', group: 'axolotl', eats: ['small_fish', 'shrimp'], price: 240, palette: ['#fbcfe8', '#e11d48'], size: 1.4, breedable: true, warnText: '소형어 포식 / 거북 합사 불가' },
   { id: 'turtle', name: '반수생 거북이', cat: 'special', kind: 'turtle', group: 'turtle', eats: ['small_fish', 'bottom_fish', 'large_fish', 'shrimp', 'snail', 'axolotl', 'jelly'], price: 320, palette: ['#16a34a', '#78350f'], size: 1.65, breedable: true, warnText: '⚠️ 단독 권장! 대부분 생물 포식' },
 
+  { id: 'coral', name: '산호 군락', cat: 'decor', kind: 'decor', decorType: 'coral', price: 95, w: 155, h: 115 },
+  { id: 'arch', name: '수중 아치교', cat: 'decor', kind: 'decor', decorType: 'arch', price: 135, w: 190, h: 110 },
+  { id: 'castle', name: '아쿠아 유리성', cat: 'decor', kind: 'decor', decorType: 'castle', price: 185, w: 165, h: 150 },
+  { id: 'moss', name: '모스볼 정원', cat: 'decor', kind: 'decor', decorType: 'moss', price: 70, w: 135, h: 75 },
   { id: 'driftwood', name: '가지 유목', cat: 'decor', kind: 'decor', decorType: 'driftwood', price: 90, w: 170, h: 95 },
   { id: 'rock', name: '청룡석 바위', cat: 'decor', kind: 'decor', decorType: 'rock', price: 75, w: 130, h: 80 },
   { id: 'plant', name: '하이그로필라', cat: 'decor', kind: 'decor', decorType: 'plant', price: 65, w: 95, h: 145 },
@@ -382,7 +455,8 @@ function makeCreature(catalogId, x = 0.5, y = 0.5, isBaby = false) {
     vx: (Math.random() < 0.5 ? -1 : 1) * (0.04 + Math.random() * 0.05),
     vy: (Math.random() - 0.5) * 0.02,
     phase: Math.random() * Math.PI * 2,
-    stress: 0
+    stress: 0,
+    hp: 100
   };
 }
 
@@ -395,11 +469,13 @@ function createDefaultState() {
   const now = Date.now();
   return {
     coins: 500,
+    foodStock: 20,
     activeTank: 0,
     activeCat: 'all',
     seenPatch: false,
     couponUsed: false,
     lastPredationAt: now,
+    lastEcoAt: now,
     namingCharges: NAME_MAX_CHARGES,
     namingRefillAt: now + NAME_REFILL_MS,
     marketSeedAt: now,
@@ -411,6 +487,11 @@ function createDefaultState() {
       {
         name: '1호 메인 어항',
         lastBreedAt: now,
+        waterQuality: 100,
+        filterOn: true,
+        filterLevel: 1,
+        ledOn: true,
+        ledLevel: 1,
         creatures: [
           makeCreature('neon', 0.3, 0.45),
           makeCreature('neon', 0.42, 0.52),
@@ -419,20 +500,25 @@ function createDefaultState() {
           makeCreature('cherry', 0.35, 0.85)
         ],
         decors: [
-          makeDecor('driftwood', 0.22, 0.78, 0),
+          makeDecor('coral', 0.22, 0.78, 0),
           makeDecor('plant', 0.78, 0.74, 0),
-          makeDecor('rock', 0.52, 0.85, 0)
+          makeDecor('moss', 0.52, 0.86, 0)
         ]
       },
       {
         name: '2호 번식 어항',
         lastBreedAt: now,
+        waterQuality: 100,
+        filterOn: true,
+        filterLevel: 1,
+        ledOn: true,
+        ledLevel: 1,
         creatures: [makeCreature('betta', 0.45, 0.48), makeCreature('betta', 0.56, 0.54)],
         decors: [makeDecor('cave', 0.5, 0.82, 0)]
       }
     ],
     deliveries: [],
-    logs: ['v2.5 업데이트! 생물을 클릭해 5분 3회 네이밍을 써보세요.']
+    logs: ['v2.5 시작! 사료는 코인으로 구매한 재고만큼만 급여됩니다.']
   };
 }
 
@@ -453,14 +539,20 @@ function loadState() {
     return {
       ...base,
       ...parsed,
+      foodStock: typeof parsed.foodStock === 'number' ? parsed.foodStock : 20,
       namingCharges: typeof parsed.namingCharges === 'number' ? parsed.namingCharges : NAME_MAX_CHARGES,
       namingRefillAt: typeof parsed.namingRefillAt === 'number' ? parsed.namingRefillAt : Date.now() + NAME_REFILL_MS,
       tanks: Array.isArray(parsed.tanks) && parsed.tanks.length ? parsed.tanks.map((t, i) => ({
         ...base.tanks[i % base.tanks.length],
         ...t,
+        waterQuality: typeof t.waterQuality === 'number' ? t.waterQuality : 100,
+        filterOn: t.filterOn !== false,
+        filterLevel: t.filterLevel || 1,
+        ledOn: t.ledOn !== false,
+        ledLevel: t.ledLevel || 1,
         creatures: (t.creatures || []).map(c => {
           const spec = CATALOG.find(x => x.id === c.catalogId) || CATALOG[0];
-          return { ...makeCreature(spec.id, c.x, c.y, c.isBaby), ...c, group: spec.group, eats: spec.eats };
+          return { ...makeCreature(spec.id, c.x, c.y, c.isBaby), ...c, group: spec.group, eats: spec.eats, hp: typeof c.hp === 'number' ? c.hp : 100 };
         }),
         decors: t.decors || []
       })) : base.tanks
@@ -474,6 +566,33 @@ function addLog(msg) {
   state.logs = state.logs.slice(0, 30);
   renderLogs();
   saveState();
+}
+
+function buyFoodPack() {
+  if (state.coins < FOOD_PACK_PRICE) return addLog('코인이 부족해 사료를 살 수 없습니다.');
+  state.coins -= FOOD_PACK_PRICE;
+  state.foodStock = (state.foodStock || 0) + FOOD_PACK_AMOUNT;
+  addLog(`🌾 사료 ${FOOD_PACK_AMOUNT}알 구매 (잔여: ${state.foodStock})`);
+  renderHUD(); saveState();
+}
+
+function spawnFood(x, y, count = 1) {
+  const avail = Math.max(0, state.foodStock || 0);
+  if (avail <= 0) {
+    addLog('사료 재고가 없습니다! 상단/우측에서 사료를 구매하세요.');
+    return false;
+  }
+  const actual = Math.min(count, avail);
+  for (let i = 0; i < actual; i++) {
+    foods.push({
+      x: x ?? canvas.width * (0.2 + Math.random() * 0.6),
+      y: y ?? 24,
+      vy: 38 + Math.random() * 20
+    });
+  }
+  state.foodStock -= actual;
+  renderHUD(); saveState();
+  return true;
 }
 
 function updateNamingCharges(now) {
@@ -515,32 +634,90 @@ function getTankConflicts(tank) {
   return [...new Set(conflicts)];
 }
 
+function processEcosystem(now) {
+  if (now - (state.lastEcoAt || 0) < ECO_TICK_MS) return;
+  state.lastEcoAt = now;
+  let changed = false;
+
+  for (const tank of state.tanks) {
+    const popFactor = Math.max(0.2, tank.creatures.length * 0.35);
+    if (tank.filterOn && tank.filterLevel > 0) {
+      tank.waterQuality = Math.min(100, tank.waterQuality + 0.8 * tank.filterLevel);
+    } else {
+      // 여과기 OFF/없음: 수질 빠르게 하락
+      tank.waterQuality = Math.max(0, tank.waterQuality - (3.8 + popFactor));
+    }
+
+    const lowWater = tank.waterQuality < 35;
+    const noLed = !tank.ledOn;
+
+    for (let i = tank.creatures.length - 1; i >= 0; i--) {
+      const c = tank.creatures[i];
+      let deltaStress = -1.2;
+      if (!tank.filterOn) deltaStress += 5.5;
+      if (lowWater) deltaStress += 6.5;
+      if (noLed) deltaStress += 3.2;
+
+      c.stress = Math.max(0, Math.min(100, (c.stress || 0) + deltaStress));
+      if (lowWater || c.stress >= 80) {
+        c.hp = (c.hp ?? 100) - (tank.filterOn ? 4 : 16);
+      } else {
+        c.hp = Math.min(100, (c.hp ?? 100) + 3);
+      }
+
+      if (c.hp <= 0) {
+        addLog(`💀 ${tank.name}: 여과/수질 악화로 ${c.nickname || c.name} 폐사!`);
+        tank.creatures.splice(i, 1);
+        changed = true;
+      }
+    }
+  }
+  if (changed) { renderTabs(); renderInfoGrid(); saveState(); }
+}
+
 function renderInfoGrid() {
   const tank = state.tanks[state.activeTank];
   const conflicts = getTankConflicts(tank);
-  const breedPairs = Object.values(tank.creatures.reduce((acc, c) => {
-    if (c.breedable && !c.isBaby) acc[c.catalogId] = (acc[c.catalogId] || 0) + 1;
-    return acc;
-  }, {})).filter(n => n >= 2).length;
+  const avgStress = tank.creatures.length
+    ? Math.round(tank.creatures.reduce((s, c) => s + (c.stress || 0), 0) / tank.creatures.length)
+    : 0;
+  const wq = Math.round(tank.waterQuality ?? 100);
+
+  document.getElementById('waterValEl').textContent = `${wq}%`;
+  document.getElementById('waterBarEl').style.width = `${wq}%`;
+  document.getElementById('waterBarEl').style.background = wq > 60 ? '#34d399' : wq > 30 ? '#fbbf24' : '#f87171';
+
+  document.getElementById('stressValEl').textContent = `${avgStress}%`;
+  document.getElementById('stressBarEl').style.width = `${avgStress}%`;
+  document.getElementById('stressBarEl').style.background = avgStress < 35 ? '#34d399' : avgStress < 70 ? '#fbbf24' : '#f87171';
 
   const selCreature = tank.creatures.find(c => c.id === selectedCreatureId);
   const selDecor = tank.decors.find(d => d.id === selectedDecorId);
 
-  document.getElementById('infoTankSummary').textContent = `${tank.creatures.length}마리 · 구조물 ${tank.decors.length}개`;
-  document.getElementById('infoBreedSummary').textContent = breedPairs ? `${breedPairs}종 번식 가능` : '번식 쌍 대기';
+  document.getElementById('infoTankSummary').textContent = `${tank.creatures.length}마리 · 조형물 ${tank.decors.length}개`;
+  document.getElementById('infoEquipSummary').textContent = `여과 ${tank.filterOn ? `Lv.${tank.filterLevel}` : 'OFF'} · LED ${tank.ledOn ? `Lv.${tank.ledLevel}` : 'OFF'}`;
   document.getElementById('infoSelected').textContent = selCreature
-    ? `${selCreature.nickname || selCreature.name} (${selCreature.name})`
-    : selDecor ? `${selDecor.name} (구조물)` : '없음';
-  document.getElementById('infoRiskSummary').textContent = conflicts.length ? `${conflicts.length}건 주의` : '안전';
+    ? `${selCreature.nickname || selCreature.name} (HP ${Math.round(selCreature.hp ?? 100)})`
+    : selDecor ? `${selDecor.name} (조형물)` : '없음';
+  document.getElementById('infoRiskSummary').textContent = !tank.filterOn ? '🚨 여과기 꺼짐!' : conflicts.length ? `${conflicts.length}건 주의` : '안전';
 
   const banner = document.getElementById('compatBanner');
-  if (conflicts.length) {
+  if (!tank.filterOn || conflicts.length) {
     banner.className = 'compat-banner warn';
-    banner.textContent = `⚠️ 합사 경고: ${conflicts.join(' · ')}`;
+    const reasons = [];
+    if (!tank.filterOn) reasons.push('여과기 OFF → 수질 급락·폐사 위험');
+    if (conflicts.length) reasons.push(...conflicts);
+    banner.textContent = `⚠️ 경고: ${reasons.join(' · ')}`;
   } else {
     banner.className = 'compat-banner';
-    banner.textContent = '✅ 현재 어항 합사 상태 양호';
+    banner.textContent = '✅ 여과·조명·합사 상태 양호';
   }
+
+  document.getElementById('filterToggleBtn').textContent = tank.filterOn ? '💧 여과기 ON' : '💧 여과기 OFF';
+  document.getElementById('filterToggleBtn').classList.toggle('active', tank.filterOn);
+  document.getElementById('filterToggleBtn').classList.toggle('danger-btn', !tank.filterOn);
+  document.getElementById('ledToggleBtn').textContent = tank.ledOn ? '💡 LED 조명 ON' : '💡 LED 조명 OFF';
+  document.getElementById('ledToggleBtn').classList.toggle('active', tank.ledOn);
 }
 
 const canvas = document.getElementById('tankCanvas');
@@ -551,7 +728,7 @@ function renderTabs() {
   wrap.innerHTML = '';
   state.tanks.forEach((t, idx) => {
     const btn = document.createElement('button');
-    const warn = getTankConflicts(t).length ? ' ⚠️' : '';
+    const warn = (!t.filterOn || getTankConflicts(t).length) ? ' ⚠️' : '';
     btn.textContent = `${t.name} (${t.creatures.length}마리)${warn}`;
     if (idx === state.activeTank) btn.classList.add('active');
     btn.onclick = () => {
@@ -664,9 +841,10 @@ function processPredation(now) {
       for (let i = creatures.length - 1; i >= 0; i--) {
         const c = creatures[i];
         if (c.group === 'turtle' || c.group === 'axolotl') {
-          c.stress = (c.stress || 0) + 1;
-          if (c.stress >= 4) {
-            addLog(`💀 ${tank.name}에서 스트레스로 ${c.nickname || c.name} 사망!`);
+          c.stress = Math.min(100, (c.stress || 0) + 25);
+          c.hp = (c.hp ?? 100) - 25;
+          if (c.hp <= 0) {
+            addLog(`💀 ${tank.name}에서 합사 스트레스로 ${c.nickname || c.name} 사망!`);
             creatures.splice(i, 1); changed = true;
           }
         }
@@ -689,6 +867,7 @@ function processPredation(now) {
 }
 
 function tryBreed(tank, now) {
+  if (!tank.filterOn || tank.waterQuality < 60) return;
   if (tank.creatures.length >= 28 || now - tank.lastBreedAt < BREED_INTERVAL_MS) return;
   tank.lastBreedAt = now;
   const counts = {};
@@ -708,35 +887,68 @@ function renderHUD() {
   const now = Date.now();
   const tank = state.tanks[state.activeTank];
   const breedLeft = Math.max(0, Math.ceil((BREED_INTERVAL_MS - (now - tank.lastBreedAt)) / 1000));
-  const nameLeftSec = Math.max(0, Math.ceil((state.namingRefillAt - now) / 1000));
-  const mm = String(Math.floor(nameLeftSec / 60));
-  const ss = String(nameLeftSec % 60).padStart(2, '0');
+  const stock = state.foodStock ?? 0;
   document.getElementById('coinsEl').textContent = `💰 ${state.coins}`;
+  document.getElementById('foodEl').textContent = `🌾 먹이 ${stock}`;
+  document.getElementById('foodStockText').textContent = `남은 재고: ${stock}`;
+  document.getElementById('feedBtn').disabled = stock <= 0;
   document.getElementById('breedInfoEl').textContent = `🧬 번식 ${breedLeft}s`;
-  document.getElementById('nameChargeEl').textContent = state.namingCharges >= NAME_MAX_CHARGES
-    ? `🏷️ 이름 ${state.namingCharges}/${NAME_MAX_CHARGES}`
-    : `🏷️ 이름 ${state.namingCharges}/${NAME_MAX_CHARGES} (${mm}:${ss})`;
+  document.getElementById('nameChargeEl').textContent = `🏷️ 이름 ${state.namingCharges}/${NAME_MAX_CHARGES}`;
 }
 
-// 이름 짓기 (5분 3회)
+document.getElementById('buyFoodBtn').onclick = buyFoodPack;
+document.getElementById('feedBtn').onclick = () => {
+  if (spawnFood(undefined, undefined, 5)) addLog('🍖 사료 5알 급여 완료');
+};
+
+document.getElementById('filterToggleBtn').onclick = () => {
+  const tank = state.tanks[state.activeTank];
+  tank.filterOn = !tank.filterOn;
+  addLog(tank.filterOn ? '💧 여과기 ON' : '⚠️ 여과기 OFF (수질 급락 주의)');
+  renderTabs(); renderInfoGrid(); saveState();
+};
+document.getElementById('ledToggleBtn').onclick = () => {
+  const tank = state.tanks[state.activeTank];
+  tank.ledOn = !tank.ledOn;
+  addLog(tank.ledOn ? '💡 LED 조명 ON' : '💡 LED 조명 OFF');
+  renderInfoGrid(); saveState();
+};
+document.getElementById('waterChangeBtn').onclick = () => {
+  if (state.coins < 30) return addLog('환수 비용(30코인)이 부족합니다.');
+  const tank = state.tanks[state.activeTank];
+  state.coins -= 30;
+  tank.waterQuality = Math.min(100, (tank.waterQuality ?? 100) + 25);
+  addLog('🔄 부분 환수 완료 (+25% 수질)');
+  renderHUD(); renderInfoGrid(); saveState();
+};
+document.getElementById('buyFilterBtn').onclick = () => {
+  if (state.coins < 120) return addLog('코인이 부족합니다.');
+  const tank = state.tanks[state.activeTank];
+  state.coins -= 120; tank.filterLevel = (tank.filterLevel || 1) + 1; tank.filterOn = true;
+  addLog(`⚙️ 여과기 Lv.${tank.filterLevel} 업그레이드!`);
+  renderHUD(); renderInfoGrid(); saveState();
+};
+document.getElementById('buyLedBtn').onclick = () => {
+  if (state.coins < 100) return addLog('코인이 부족합니다.');
+  const tank = state.tanks[state.activeTank];
+  state.coins -= 100; tank.ledLevel = (tank.ledLevel || 1) + 1; tank.ledOn = true;
+  addLog(`🌈 LED 조명 Lv.${tank.ledLevel} 업그레이드!`);
+  renderHUD(); renderInfoGrid(); saveState();
+};
+
 document.getElementById('renameBtn').onclick = () => {
   const tank = state.tanks[state.activeTank];
   const target = tank.creatures.find(c => c.id === selectedCreatureId);
   const nick = document.getElementById('nameInput').value.trim();
-  if (!target) return addLog('어항에서 이름을 지어줄 생물을 먼저 클릭하세요.');
+  if (!target) return addLog('어항에서 생물을 먼저 클릭하세요.');
   if (!nick) return addLog('새 이름을 입력하세요.');
   if (state.namingCharges <= 0) return addLog('이름 짓기 횟수가 없습니다. 5분마다 충전됩니다.');
-  target.nickname = nick;
-  state.namingCharges -= 1;
-  if (state.namingCharges < NAME_MAX_CHARGES && Date.now() >= state.namingRefillAt) {
-    state.namingRefillAt = Date.now() + NAME_REFILL_MS;
-  }
+  target.nickname = nick; state.namingCharges -= 1;
   document.getElementById('nameInput').value = '';
-  addLog(`🏷️ ${target.name}에게 "${nick}" 이름을 지어줬습니다!`);
+  addLog(`🏷️ ${target.name}에게 "${nick}" 이름 부여!`);
   renderInfoGrid(); renderHUD(); saveState();
 };
 
-// 쿠폰 & 모달
 document.getElementById('couponBtn').onclick = () => {
   const code = document.getElementById('couponInput').value.trim().toLowerCase();
   if (code !== COUPON_CODE) return addLog('유효하지 않은 쿠폰 코드입니다.');
@@ -754,7 +966,6 @@ document.getElementById('modalCode').onclick = () => {
   document.getElementById('couponInput').value = COUPON_CODE; closeModal(); document.getElementById('couponBtn').click();
 };
 
-// 캔버스 선택/드래그
 function canvasPos(e) {
   const r = canvas.getBoundingClientRect();
   return { x: ((e.clientX - r.left) / r.width) * canvas.width, y: ((e.clientY - r.top) / r.height) * canvas.height };
@@ -782,7 +993,9 @@ canvas.addEventListener('pointerdown', e => {
       }
     }
     selectedDecorId = null; selectedCreatureId = null; renderInfoGrid();
-  } else foods.push({ x: p.x, y: p.y, vy: 38 });
+  } else {
+    if (spawnFood(p.x, p.y, 1)) renderHUD();
+  }
 });
 canvas.addEventListener('pointermove', e => {
   if (!draggingDecorId) return;
@@ -794,10 +1007,6 @@ canvas.addEventListener('pointermove', e => {
 });
 window.addEventListener('pointerup', () => { draggingDecorId = null; canvas.classList.remove('dragging'); saveState(); });
 
-document.getElementById('feedBtn').onclick = () => {
-  for (let i = 0; i < 10; i++) foods.push({ x: canvas.width * (0.2 + Math.random() * 0.6), y: 24, vy: 38 + Math.random() * 20 });
-  state.coins += 10; addLog('🍖 먹이주기 완료 (+10코인)'); renderHUD();
-};
 document.getElementById('editModeBtn').onclick = e => {
   editMode = !editMode;
   e.target.textContent = editMode ? '✋ 배치/이동 모드' : '🍖 먹이 클릭 모드';
@@ -805,14 +1014,14 @@ document.getElementById('editModeBtn').onclick = e => {
 };
 document.getElementById('rotateBtn').onclick = () => {
   const d = state.tanks[state.activeTank].decors.find(i => i.id === selectedDecorId);
-  if (!d) return addLog('먼저 구조물을 선택하세요.');
+  if (!d) return addLog('조형물을 먼저 선택하세요.');
   d.angle = (d.angle + 0.25) % (Math.PI * 2); saveState();
 };
 document.getElementById('deleteBtn').onclick = () => {
   const tank = state.tanks[state.activeTank];
-  if (!selectedDecorId) return addLog('삭제할 구조물을 선택하세요.');
+  if (!selectedDecorId) return addLog('삭제할 조형물을 선택하세요.');
   tank.decors = tank.decors.filter(i => i.id !== selectedDecorId);
-  selectedDecorId = null; addLog('구조물 삭제'); renderInfoGrid(); saveState();
+  selectedDecorId = null; addLog('조형물 삭제'); renderInfoGrid(); saveState();
 };
 document.getElementById('resetSaveBtn').onclick = () => {
   localStorage.removeItem(STORAGE_KEY); state = createDefaultState();
@@ -822,7 +1031,31 @@ document.getElementById('resetSaveBtn').onclick = () => {
 function drawDecor(d) {
   const cx = d.x * canvas.width, cy = d.y * canvas.height;
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(d.angle || 0);
-  if (d.decorType === 'driftwood') {
+  if (d.decorType === 'coral') {
+    const colors = ['#fb7185', '#f472b6', '#fb923c'];
+    colors.forEach((col, i) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 10; ctx.lineCap = 'round';
+      const ox = (i - 1) * 26;
+      ctx.beginPath(); ctx.moveTo(ox, d.h * 0.4); ctx.quadraticCurveTo(ox + (i - 1) * 14, -10, ox * 1.15, -d.h * 0.42); ctx.stroke();
+    });
+  } else if (d.decorType === 'arch') {
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.arc(0, d.h * 0.25, d.w * 0.36, Math.PI, 0); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.fillRect(-d.w * 0.42, d.h * 0.1, 20, d.h * 0.35); ctx.fillRect(d.w * 0.32, d.h * 0.1, 20, d.h * 0.35);
+  } else if (d.decorType === 'castle') {
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.35)'; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2;
+    ctx.fillRect(-d.w * 0.38, -d.h * 0.15, d.w * 0.76, d.h * 0.6); ctx.strokeRect(-d.w * 0.38, -d.h * 0.15, d.w * 0.76, d.h * 0.6);
+    ctx.fillStyle = '#38bdf8';
+    for (const tx of [-0.35, 0, 0.35]) {
+      ctx.beginPath(); ctx.moveTo(d.w * tx - 18, -d.h * 0.15); ctx.lineTo(d.w * tx, -d.h * 0.5); ctx.lineTo(d.w * tx + 18, -d.h * 0.15); ctx.closePath(); ctx.fill();
+    }
+  } else if (d.decorType === 'moss') {
+    for (const [ox, r] of [[-32, 22], [0, 28], [34, 20]]) {
+      const g = ctx.createRadialGradient(ox - 5, -5, 4, ox, 0, r);
+      g.addColorStop(0, '#4ade80'); g.addColorStop(1, '#14532d');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, 8, r, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (d.decorType === 'driftwood') {
     ctx.strokeStyle = '#7c4a2d'; ctx.lineWidth = 16; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(-d.w * 0.45, 16); ctx.quadraticCurveTo(0, -24, d.w * 0.45, -12);
     ctx.moveTo(0, -8); ctx.lineTo(d.w * 0.25, -d.h * 0.42); ctx.stroke();
@@ -910,13 +1143,29 @@ function loop(now) {
   updateNamingCharges(wallNow);
   refreshMarketIfNeeded(wallNow);
   processDeliveries(false);
+  processEcosystem(wallNow);
   processPredation(wallNow);
   tryBreed(tank, wallNow);
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const wq = Math.max(0.25, (tank.waterQuality ?? 100) / 100);
+  const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  bg.addColorStop(0, tank.ledOn ? `rgba(19, ${Math.round(78 * wq + 30)}, ${Math.round(111 * wq + 35)}, 1)` : '#091522');
+  bg.addColorStop(0.6, tank.ledOn ? `rgba(11, ${Math.round(45 * wq + 15)}, ${Math.round(68 * wq + 20)}, 1)` : '#050c14');
+  bg.addColorStop(1, '#05121d');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  if (tank.ledOn) {
+    const glow = ctx.createLinearGradient(0, 0, 0, 120);
+    glow.addColorStop(0, `rgba(125, 211, 252, ${0.14 + (tank.ledLevel - 1) * 0.06})`);
+    glow.addColorStop(1, 'rgba(125, 211, 252, 0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, canvas.width, 120);
+  }
+
   const sand = ctx.createLinearGradient(0, canvas.height * 0.78, 0, canvas.height);
   sand.addColorStop(0, '#c2a378'); sand.addColorStop(1, '#7c6241');
   ctx.fillStyle = sand; ctx.fillRect(0, canvas.height * 0.84, canvas.width, canvas.height * 0.16);
+
   tank.decors.forEach(drawDecor);
 
   foods.forEach(f => { f.y += f.vy * dt; ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(f.x, f.y, 4, 0, Math.PI * 2); ctx.fill(); });
@@ -937,14 +1186,16 @@ function loop(now) {
     }
     for (let i = foods.length - 1; i >= 0; i--) {
       if (Math.hypot(foods[i].x / canvas.width - c.x, foods[i].y / canvas.height - c.y) < 0.06) {
-        foods.splice(i, 1); state.coins += 5;
+        foods.splice(i, 1);
+        c.stress = Math.max(0, (c.stress || 0) - 6);
+        c.hp = Math.min(100, (c.hp ?? 100) + 5);
         if (c.isBaby && Math.random() < 0.35) { c.isBaby = false; c.size = CATALOG.find(x => x.id === c.catalogId)?.size || 1; }
       }
     }
     drawCreature(c, now);
   });
 
-  renderHUD(); renderDeliveries();
+  renderHUD(); renderInfoGrid(); renderDeliveries();
   requestAnimationFrame(loop);
 }
 
