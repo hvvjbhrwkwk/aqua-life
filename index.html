@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>아쿠아 라이프 v2.8 - 멀티 어항 & 번식 시뮬레이터</title>
+  <title>아쿠아 라이프 v2.9 - 멀티 어항 & 번식 시뮬레이터</title>
   <style>
     :root {
       --bg: #07131e;
@@ -324,8 +324,8 @@
   <header>
     <div class="brand">
       <div>
-        <h1>🐠 아쿠아 라이프 v2.8</h1>
-        <small>코인 초기화 · 샌드백 분당 200원 상한 · 평가형 관광 · 쿠폰 no auto(관광권+3)</small>
+        <h1>🐠 아쿠아 라이프 v2.9</h1>
+        <small>세이브 승계 복구 · 5분 배송(1클릭 -5초) · 건축물 디테일 · 분당 200원 샌드백</small>
       </div>
     </div>
     <div class="hud">
@@ -390,7 +390,7 @@
 
       <div class="compat-banner" id="compatBanner">✅ 수질·산소·합사 상태 양호</div>
       <div class="toolbar">
-        <span>💡 샌드백은 1분당 최대 200원 · 관광 보상은 종류/희귀도/어항 퀄리티 평가 반영 · 쿠폰 <code>no auto</code>는 관광권 +3개</span>
+        <span>💡 배송은 기본 5분 · ⚡ -5초 버튼으로 5초씩 단축 · 세이브는 버전이 바뀌어도 자동 승계</span>
       </div>
     </div>
 
@@ -440,7 +440,7 @@
       </div>
 
       <div class="card">
-        <h2>🚚 택배 배송함 (1클릭 = -5초)</h2>
+        <h2>🚚 택배 배송함 (기본 5분 · 1클릭 -5초)</h2>
         <div id="deliveryList"></div>
       </div>
 
@@ -464,7 +464,6 @@
     </div>
   </div>
 
-  <!-- 도감 모달 -->
   <div class="modal-backdrop" id="dexModal">
     <div class="modal">
       <h2>📖 수중생물 &amp; 조형물 도감</h2>
@@ -477,15 +476,13 @@
     </div>
   </div>
 
-  <!-- 업데이트 내역 모달 -->
   <div class="modal-backdrop" id="patchModal">
     <div class="modal">
-      <h2>✨ 아쿠아 라이프 v2.8 업데이트</h2>
+      <h2>✨ 아쿠아 라이프 v2.9 패치</h2>
       <ul>
-        <li><b>코인 초기화</b> (300코인으로 통일)</li>
-        <li><b>샌드백 분당 상한:</b> 1분에 최대 200원까지만 적립</li>
-        <li><b>평가형 관광 보상:</b> 어항의 <b>종류 다양성·희귀도·어항 퀄리티</b>로 보상 계산</li>
-        <li><b>신규 쿠폰 <code>no auto</code>:</b> 사용 시 <b>관광권 +3개</b> 지급</li>
+        <li><b>물고기 초기화 버그 수정:</b> 구버전 세이브 자동 승계 및 주기적 자동 저장</li>
+        <li><b>5분 배송 복구:</b> 주문 시 5분 타이머, 버튼 1클릭당 <b>-5초</b> 단축</li>
+        <li><b>건축물 디테일 강화:</b> 유리성·아치교·산호·은신처 입체 렌더링</li>
       </ul>
       <div class="modal-footer">
         <div>쿠폰: <span class="code-chip" id="modalCode" title="클릭해서 바로 적용">no auto</span></div>
@@ -495,11 +492,18 @@
   </div>
 
 <script>
-const LEGACY_KEYS = ['aqua_life_v25_save', 'aqua_life_v26_reset_save', 'aqua_life_v27_save'];
-const STORAGE_KEY = 'aqua_life_v28_save';
+const SAVE_KEYS_PRIORITY = [
+  'aqua_life_v29_save',
+  'aqua_life_v28_save',
+  'aqua_life_v27_save',
+  'aqua_life_v26_reset_save',
+  'aqua_life_v25_save'
+];
+const STORAGE_KEY = 'aqua_life_v29_save';
 const COUPON_CODE = 'dyzonzal';
 const TOUR_COUPON_CODE = 'no auto';
-const DELIVERY_DURATION_MS = 5000;
+const DELIVERY_DURATION_MS = 5 * 60 * 1000; // 5분
+const DELIVERY_STEP_MS = 5000; // 1클릭당 -5초
 const BREED_INTERVAL_MS = 25000;
 const PREDATION_INTERVAL_MS = 9000;
 const ECO_TICK_MS = 2000;
@@ -530,98 +534,62 @@ const CATALOG = [
   { id: 'angel', name: '엔젤피쉬', cat: 'fish', kind: 'fish', group: 'large_fish', eats: ['shrimp'], price: 180, rarity: 1.65, palette: ['#f8fafc', '#475569'], size: 1.45, breedable: true, warnText: '새우·초소형어 주의' },
   { id: 'puffer', name: '드워프 복어', cat: 'fish', kind: 'fish', group: 'puffer', eats: ['snail', 'shrimp'], price: 210, rarity: 1.8, palette: ['#facc15', '#334155'], size: 1.0, breedable: false, warnText: '⚠️ 지느러미·새우·달팽이 공격' },
   { id: 'discus', name: '블루 디스커스', cat: 'fish', kind: 'fish', group: 'large_fish', eats: [], price: 260, rarity: 2.1, palette: ['#06b6d4', '#1d4ed8'], size: 1.55, breedable: true, warnText: '거북과 합사 불가' },
-
   { id: 'cherry', name: '체리새우', cat: 'special', kind: 'shrimp', group: 'shrimp', eats: [], price: 40, rarity: 1.05, palette: ['#ef4444', '#991b1b'], size: 0.85, breedable: true, warnText: '포식어·거북·복어에 잡힘' },
   { id: 'snail', name: '네리타 달팽이', cat: 'special', kind: 'snail', group: 'snail', eats: [], price: 55, rarity: 1.1, palette: ['#f59e0b', '#451a03'], size: 0.95, breedable: true, warnText: '거북·복어 공격 주의' },
   { id: 'jelly', name: '문 젤리 해파리', cat: 'special', kind: 'jelly', group: 'jelly', eats: [], price: 195, rarity: 1.9, palette: ['#a5f3fc', '#818cf8'], size: 1.25, breedable: false, warnText: '거북·복어와 합사 주의' },
   { id: 'axolotl', name: '우파루파', cat: 'special', kind: 'axolotl', group: 'axolotl', eats: ['small_fish', 'shrimp'], price: 240, rarity: 2.05, palette: ['#fbcfe8', '#e11d48'], size: 1.4, breedable: true, warnText: '소형어 포식 / 거북 합사 불가' },
   { id: 'turtle', name: '반수생 거북이', cat: 'special', kind: 'turtle', group: 'turtle', eats: ['small_fish', 'bottom_fish', 'large_fish', 'shrimp', 'snail', 'axolotl', 'jelly'], price: 320, rarity: 2.3, palette: ['#16a34a', '#78350f'], size: 1.65, breedable: true, warnText: '⚠️ 단독 권장! 대부분 생물 포식' },
-
-  { id: 'coral', name: '산호 군락', cat: 'decor', kind: 'decor', decorType: 'coral', price: 95, rarity: 1.2, w: 155, h: 115 },
-  { id: 'arch', name: '수중 아치교', cat: 'decor', kind: 'decor', decorType: 'arch', price: 135, rarity: 1.35, w: 190, h: 110 },
-  { id: 'castle', name: '아쿠아 유리성', cat: 'decor', kind: 'decor', decorType: 'castle', price: 185, rarity: 1.55, w: 165, h: 150 },
-  { id: 'moss', name: '모스볼 정원', cat: 'decor', kind: 'decor', decorType: 'moss', price: 70, rarity: 1.1, w: 135, h: 75 },
-  { id: 'driftwood', name: '가지 유목', cat: 'decor', kind: 'decor', decorType: 'driftwood', price: 90, rarity: 1.15, w: 170, h: 95 },
-  { id: 'rock', name: '청룡석 바위', cat: 'decor', kind: 'decor', decorType: 'rock', price: 75, rarity: 1.1, w: 130, h: 80 },
-  { id: 'plant', name: '하이그로필라', cat: 'decor', kind: 'decor', decorType: 'plant', price: 65, rarity: 1.1, w: 95, h: 145 },
-  { id: 'cave', name: '도자기 은신처', cat: 'decor', kind: 'decor', decorType: 'cave', price: 110, rarity: 1.25, w: 145, h: 85 }
+  { id: 'coral', name: '산호 군락', cat: 'decor', kind: 'decor', decorType: 'coral', price: 95, rarity: 1.2, w: 160, h: 120 },
+  { id: 'arch', name: '수중 아치교', cat: 'decor', kind: 'decor', decorType: 'arch', price: 135, rarity: 1.35, w: 205, h: 118 },
+  { id: 'castle', name: '아쿠아 유리성', cat: 'decor', kind: 'decor', decorType: 'castle', price: 185, rarity: 1.55, w: 190, h: 168 },
+  { id: 'moss', name: '모스볼 정원', cat: 'decor', kind: 'decor', decorType: 'moss', price: 70, rarity: 1.1, w: 140, h: 78 },
+  { id: 'driftwood', name: '가지 유목', cat: 'decor', kind: 'decor', decorType: 'driftwood', price: 90, rarity: 1.15, w: 175, h: 100 },
+  { id: 'rock', name: '청룡석 바위', cat: 'decor', kind: 'decor', decorType: 'rock', price: 75, rarity: 1.1, w: 135, h: 84 },
+  { id: 'plant', name: '하이그로필라', cat: 'decor', kind: 'decor', decorType: 'plant', price: 65, rarity: 1.1, w: 98, h: 150 },
+  { id: 'cave', name: '도자기 은신처', cat: 'decor', kind: 'decor', decorType: 'cave', price: 110, rarity: 1.25, w: 150, h: 90 }
 ];
 
-function getStageLabel(growth) {
-  if (growth < 0.6) return '치어';
-  if (growth < 1.0) return '유어';
-  return '성어';
-}
-
+function getStageLabel(growth) { return growth < 0.6 ? '치어' : growth < 1.0 ? '유어' : '성어'; }
 function makeCreature(catalogId, x = 0.5, y = 0.5, growth = 1.0) {
   const spec = CATALOG.find(c => c.id === catalogId) || CATALOG[0];
   return {
-    id: Math.random().toString(36).slice(2, 9),
-    catalogId: spec.id, name: spec.name, nickname: '', kind: spec.kind,
-    group: spec.group || 'small_fish', eats: spec.eats || [], palette: spec.palette,
-    baseSize: spec.size, growth, size: spec.size * (0.55 + 0.45 * Math.min(1, growth)),
-    breedable: !!spec.breedable, x, y,
-    vx: (Math.random() < 0.5 ? -1 : 1) * (0.04 + Math.random() * 0.05),
-    vy: (Math.random() - 0.5) * 0.02, phase: Math.random() * Math.PI * 2, stress: 0, hp: 100
+    id: Math.random().toString(36).slice(2, 9), catalogId: spec.id, name: spec.name, nickname: '', kind: spec.kind,
+    group: spec.group || 'small_fish', eats: spec.eats || [], palette: spec.palette, baseSize: spec.size, growth,
+    size: spec.size * (0.55 + 0.45 * Math.min(1, growth)), breedable: !!spec.breedable, x, y,
+    vx: (Math.random() < 0.5 ? -1 : 1) * (0.04 + Math.random() * 0.05), vy: (Math.random() - 0.5) * 0.02,
+    phase: Math.random() * Math.PI * 2, stress: 0, hp: 100
   };
 }
-
 function makeDecor(catalogId, x = 0.5, y = 0.8, angle = 0) {
   const spec = CATALOG.find(c => c.id === catalogId) || CATALOG[14];
   return { id: Math.random().toString(36).slice(2, 9), catalogId: spec.id, name: spec.name, decorType: spec.decorType, x, y, w: spec.w, h: spec.h, angle };
 }
-
 function makeTank(name, creatures, decors) {
   const now = Date.now();
-  return {
-    name, lastBreedAt: now, waterQuality: 100, oxygen: 100, ammonia: 0.02, temp: 25.0, ph: 7.0,
-    filterOn: true, filterLevel: 1, airOn: true, ledOn: true, ledLevel: 1, creatures, decors
-  };
+  return { name, lastBreedAt: now, waterQuality: 100, oxygen: 100, ammonia: 0.02, temp: 25.0, ph: 7.0, filterOn: true, filterLevel: 1, airOn: true, ledOn: true, ledLevel: 1, creatures, decors };
 }
-
 function createDefaultState() {
   const now = Date.now();
   const t1 = makeTank(
     '1호 메인 어항',
     [makeCreature('neon', 0.3, 0.45, 1.0), makeCreature('neon', 0.42, 0.52, 0.75), makeCreature('cory', 0.55, 0.83, 1.0), makeCreature('cherry', 0.25, 0.82, 0.4)],
-    [makeDecor('coral', 0.22, 0.78, 0), makeDecor('plant', 0.78, 0.74, 0), makeDecor('moss', 0.52, 0.86, 0)]
+    [makeDecor('castle', 0.22, 0.74, 0), makeDecor('plant', 0.78, 0.74, 0), makeDecor('moss', 0.52, 0.86, 0)]
   );
-  const t2 = makeTank(
-    '2호 번식 어항',
-    [makeCreature('betta', 0.45, 0.48, 1.0), makeCreature('betta', 0.56, 0.54, 1.0)],
-    [makeDecor('cave', 0.5, 0.82, 0)]
-  );
+  const t2 = makeTank('2호 번식 어항', [makeCreature('betta', 0.45, 0.48, 1.0), makeCreature('betta', 0.56, 0.54, 1.0)], [makeDecor('cave', 0.5, 0.82, 0)]);
   return {
-    coins: 300,
-    foodStock: 15,
-    sandbagHits: 0,
-    sandbagWindowStart: now,
-    sandbagMinuteEarned: 0,
-    tourTicket: 1,
-    tourNextAt: now + TOUR_REFILL_MS,
-    tourCouponUsed: false,
-    unlockedIds: ['neon', 'cory', 'cherry', 'betta', 'coral', 'plant', 'moss', 'cave'],
+    coins: 300, foodStock: 15, sandbagHits: 0, sandbagWindowStart: now, sandbagMinuteEarned: 0,
+    tourTicket: 1, tourNextAt: now + TOUR_REFILL_MS, tourCouponUsed: false,
+    unlockedIds: ['neon', 'cory', 'cherry', 'betta', 'castle', 'plant', 'moss', 'cave'],
     activeTank: 0, activeCat: 'all', seenPatch: false, couponUsed: false,
-    lastPredationAt: now, lastEcoAt: now,
-    namingCharges: NAME_MAX_CHARGES, namingRefillAt: now + NAME_REFILL_MS,
-    marketSeedAt: now,
-    marketItems: [
-      { id: 'm1', catalogId: 'cory', name: '코리도라스(입찰)', price: 78 },
-      { id: 'm2', catalogId: 'jelly', name: '문 젤리 해파리(입찰)', price: 145 }
-    ],
-    tanks: [t1, t2], deliveries: [],
-    logs: ['v2.8 코인 초기화! 샌드백 분당 200원 제한 · 평가형 관광 · 쿠폰 no auto 적용 가능.']
+    lastPredationAt: now, lastEcoAt: now, namingCharges: NAME_MAX_CHARGES, namingRefillAt: now + NAME_REFILL_MS,
+    marketSeedAt: now, marketItems: [{ id: 'm1', catalogId: 'cory', name: '코리도라스(입찰)', price: 78 }, { id: 'm2', catalogId: 'jelly', name: '문 젤리 해파리(입찰)', price: 145 }],
+    tanks: [t1, t2], deliveries: [], logs: ['v2.9 시작! 기존 세이브 승계 복구 · 5분 배송(-5초/클릭) · 건축물 디테일 강화.']
   };
 }
 
 let state = loadState();
-let foods = [];
-let wasteParticles = 0;
-let selectedDecorId = null;
-let selectedCreatureId = null;
-let draggingDecorId = null;
-let dragOffset = { x: 0, y: 0 };
-let editMode = true;
+let foods = [], wasteParticles = 0, selectedDecorId = null, selectedCreatureId = null, draggingDecorId = null, dragOffset = { x: 0, y: 0 }, editMode = true;
+let lastSavedAt = 0;
 
 function unlockCatalogId(id) {
   if (!state.unlockedIds) state.unlockedIds = [];
@@ -629,199 +597,152 @@ function unlockCatalogId(id) {
 }
 
 function loadState() {
-  LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const base = createDefaultState();
-    if (!raw) return base;
-    const parsed = JSON.parse(raw);
-    const tanks = Array.isArray(parsed.tanks) && parsed.tanks.length ? parsed.tanks.map((t, i) => ({
-      ...base.tanks[i % base.tanks.length], ...t,
-      creatures: (t.creatures || []).map(c => {
-        const spec = CATALOG.find(x => x.id === c.catalogId) || CATALOG[0];
-        const growth = typeof c.growth === 'number' ? c.growth : 1.0;
-        return { ...makeCreature(spec.id, c.x, c.y, growth), ...c, growth, baseSize: spec.size, size: spec.size * (0.55 + 0.45 * Math.min(1, growth)), group: spec.group, eats: spec.eats, hp: typeof c.hp === 'number' ? c.hp : 100 };
-      }),
-      decors: t.decors || []
-    })) : base.tanks;
-    return {
-      ...base, ...parsed,
-      coins: typeof parsed.coins === 'number' ? Math.max(0, parsed.coins) : base.coins,
-      foodStock: typeof parsed.foodStock === 'number' ? Math.max(0, parsed.foodStock) : base.foodStock,
-      tourTicket: typeof parsed.tourTicket === 'number' ? Math.min(TOUR_MAX_TICKETS, Math.max(0, parsed.tourTicket)) : 1,
-      tanks
-    };
-  } catch { return createDefaultState(); }
+  const base = createDefaultState();
+  for (const key of SAVE_KEYS_PRIORITY) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.tanks) || !parsed.tanks.length) continue;
+      const tanks = parsed.tanks.map((t, i) => ({
+        ...base.tanks[i % base.tanks.length], ...t,
+        creatures: (t.creatures || []).map(c => {
+          const spec = CATALOG.find(x => x.id === c.catalogId) || CATALOG[0];
+          const growth = typeof c.growth === 'number' ? c.growth : 1.0;
+          return { ...makeCreature(spec.id, c.x, c.y, growth), ...c, growth, baseSize: spec.size, size: spec.size * (0.55 + 0.45 * Math.min(1, growth)), group: spec.group, eats: spec.eats, hp: typeof c.hp === 'number' ? c.hp : 100 };
+        }),
+        decors: t.decors || []
+      }));
+      const merged = {
+        ...base, ...parsed,
+        coins: typeof parsed.coins === 'number' ? Math.max(0, parsed.coins) : base.coins,
+        foodStock: typeof parsed.foodStock === 'number' ? Math.max(0, parsed.foodStock) : base.foodStock,
+        tourTicket: typeof parsed.tourTicket === 'number' ? Math.min(TOUR_MAX_TICKETS, Math.max(0, parsed.tourTicket)) : 1,
+        tanks
+      };
+      merged.tanks.forEach(t => {
+        (t.creatures || []).forEach(c => { if (!merged.unlockedIds.includes(c.catalogId)) merged.unlockedIds.push(c.catalogId); });
+        (t.decors || []).forEach(d => { if (!merged.unlockedIds.includes(d.catalogId)) merged.unlockedIds.push(d.catalogId); });
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+      return merged;
+    } catch {}
+  }
+  return base;
 }
 
-function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function saveState(force = false) {
+  const now = Date.now();
+  if (!force && now - lastSavedAt < 800) return;
+  lastSavedAt = now;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+window.addEventListener('beforeunload', () => saveState(true));
+
 function addLog(msg) {
   state.logs.unshift(`[${new Date().toLocaleTimeString('ko-KR', { hour12: false })}] ${msg}`);
-  state.logs = state.logs.slice(0, 30);
-  renderLogs(); saveState();
+  state.logs = state.logs.slice(0, 30); renderLogs(); saveState(true);
 }
-
 function syncSandbagWindow(now) {
-  if (!state.sandbagWindowStart || now - state.sandbagWindowStart >= 60000) {
-    state.sandbagWindowStart = now;
-    state.sandbagMinuteEarned = 0;
-  }
+  if (!state.sandbagWindowStart || now - state.sandbagWindowStart >= 60000) { state.sandbagWindowStart = now; state.sandbagMinuteEarned = 0; }
 }
-
 function evaluateTourReward(tank) {
-  const creatures = tank.creatures || [];
-  const uniqueSpecies = new Set(creatures.map(c => c.catalogId)).size;
+  const creatures = tank.creatures || [], uniqueSpecies = new Set(creatures.map(c => c.catalogId)).size;
   const raritySum = creatures.reduce((acc, c) => {
     const spec = CATALOG.find(x => x.id === c.catalogId);
     const stageMult = (c.growth ?? 1) >= 1 ? 1.2 : (c.growth ?? 1) >= 0.6 ? 1.0 : 0.8;
     return acc + (spec?.rarity || 1.0) * 18 * stageMult;
   }, 0);
-
   const avgStress = creatures.length ? creatures.reduce((s, c) => s + (c.stress || 0), 0) / creatures.length : 0;
-  const waterScore = ((tank.waterQuality ?? 100) / 100) * 35;
-  const oxyScore = ((tank.oxygen ?? 100) / 100) * 25;
-  const equipScore = (tank.filterLevel || 1) * 10 + (tank.ledLevel || 1) * 8 + (tank.decors?.length || 0) * 6;
-  const stressPenalty = avgStress * 0.45;
-  const qualityIndex = Math.max(0.35, (waterScore + oxyScore + equipScore - stressPenalty) / 95);
-
-  const rawReward = (25 + uniqueSpecies * 16 + raritySum) * qualityIndex;
-  return {
-    reward: Math.max(15, Math.round(rawReward)),
-    uniqueSpecies,
-    qualityPct: Math.round(qualityIndex * 100)
-  };
+  const qualityIndex = Math.max(0.35, (((tank.waterQuality ?? 100) / 100) * 35 + ((tank.oxygen ?? 100) / 100) * 25 + (tank.filterLevel || 1) * 10 + (tank.ledLevel || 1) * 8 + (tank.decors?.length || 0) * 6 - avgStress * 0.45) / 95);
+  return { reward: Math.max(15, Math.round((25 + uniqueSpecies * 16 + raritySum) * qualityIndex)), uniqueSpecies, qualityPct: Math.round(qualityIndex * 100) };
 }
-
 function updateTourTicket(now) {
-  if (state.tourTicket >= TOUR_MAX_TICKETS) {
-    state.tourTicket = TOUR_MAX_TICKETS;
-    state.tourNextAt = now + TOUR_REFILL_MS;
-    return;
-  }
-  while (now >= state.tourNextAt && state.tourTicket < TOUR_MAX_TICKETS) {
-    state.tourTicket += 1;
-    state.tourNextAt += TOUR_REFILL_MS;
-    addLog(`🎟️ 관광권 충전! (${state.tourTicket}/${TOUR_MAX_TICKETS})`);
-  }
+  if (state.tourTicket >= TOUR_MAX_TICKETS) { state.tourTicket = TOUR_MAX_TICKETS; state.tourNextAt = now + TOUR_REFILL_MS; return; }
+  while (now >= state.tourNextAt && state.tourTicket < TOUR_MAX_TICKETS) { state.tourTicket += 1; state.tourNextAt += TOUR_REFILL_MS; addLog(`🎟️ 관광권 충전! (${state.tourTicket}/${TOUR_MAX_TICKETS})`); }
 }
-
 function updateNamingCharges(now) {
   if (state.namingCharges >= NAME_MAX_CHARGES) { state.namingCharges = NAME_MAX_CHARGES; state.namingRefillAt = now + NAME_REFILL_MS; return; }
   while (now >= state.namingRefillAt && state.namingCharges < NAME_MAX_CHARGES) { state.namingCharges += 1; state.namingRefillAt += NAME_REFILL_MS; }
 }
-
 function refreshMarketIfNeeded(now) {
   if (now - (state.marketSeedAt || 0) < 30000) return;
-  state.marketSeedAt = now;
-  const pool = CATALOG.filter(x => x.kind !== 'decor');
-  const pick = () => pool[Math.floor(Math.random() * pool.length)];
-  const a = pick(), b = pick();
-  state.marketItems = [
-    { id: 'm_' + now + '_1', catalogId: a.id, name: `${a.name} (입찰)`, price: Math.max(25, Math.round(a.price * 0.8)) },
-    { id: 'm_' + now + '_2', catalogId: b.id, name: `${b.name} (입찰)`, price: Math.max(25, Math.round(b.price * 0.88)) }
-  ];
+  state.marketSeedAt = now; const pool = CATALOG.filter(x => x.kind !== 'decor');
+  const pick = () => pool[Math.floor(Math.random() * pool.length)]; const a = pick(), b = pick();
+  state.marketItems = [{ id: 'm_' + now + '_1', catalogId: a.id, name: `${a.name} (입찰)`, price: Math.max(25, Math.round(a.price * 0.8)) }, { id: 'm_' + now + '_2', catalogId: b.id, name: `${b.name} (입찰)`, price: Math.max(25, Math.round(b.price * 0.88)) }];
   renderMarket();
 }
-
 function buyFoodPack() {
   if (state.coins < FOOD_PACK_PRICE) return addLog('코인이 부족해 사료를 살 수 없습니다.');
   state.coins -= FOOD_PACK_PRICE; state.foodStock = (state.foodStock || 0) + FOOD_PACK_AMOUNT;
-  addLog(`🌾 사료 ${FOOD_PACK_AMOUNT}알 구매 (잔여: ${state.foodStock})`); renderHUD(); saveState();
+  addLog(`🌾 사료 ${FOOD_PACK_AMOUNT}알 구매 (잔여: ${state.foodStock})`); renderHUD(); saveState(true);
 }
-
 function spawnFood(x, y, count = 1) {
   const avail = Math.max(0, state.foodStock || 0);
   if (avail <= 0) { addLog('사료 재고가 0입니다! 산 만큼만 급여할 수 있어요.'); return false; }
   const actual = Math.min(count, avail);
   for (let i = 0; i < actual; i++) foods.push({ x: x ?? canvas.width * (0.2 + Math.random() * 0.6), y: y ?? 24, vy: 38 + Math.random() * 20 });
-  state.foodStock -= actual; renderHUD(); saveState(); return true;
+  state.foodStock -= actual; renderHUD(); saveState(true); return true;
 }
-
 function getTankConflicts(tank) {
-  const conflicts = [];
-  const creatures = tank.creatures || [];
+  const conflicts = [], creatures = tank.creatures || [];
   if (creatures.length > TANK_MAX_CAPACITY) conflicts.push(`과밀(${creatures.length}/${TANK_MAX_CAPACITY}) 질사 위험`);
   for (const pred of creatures) {
     if (!pred.eats || !pred.eats.length) continue;
     const preyList = creatures.filter(prey => prey.id !== pred.id && pred.eats.includes(prey.group));
     if (preyList.length) conflicts.push(`${pred.nickname || pred.name} → ${preyList[0].nickname || preyList[0].name} 포식`);
   }
-  const hasTurtle = creatures.some(c => c.group === 'turtle');
-  const hasAxolotl = creatures.some(c => c.group === 'axolotl');
-  if (hasTurtle && hasAxolotl) conflicts.push('거북이+우파루파 합사 불가');
+  if (creatures.some(c => c.group === 'turtle') && creatures.some(c => c.group === 'axolotl')) conflicts.push('거북이+우파루파 합사 불가');
   return [...new Set(conflicts)];
 }
-
 function processEcosystem(now) {
   if (now - (state.lastEcoAt || 0) < ECO_TICK_MS) return;
-  state.lastEcoAt = now;
-  let changed = false;
+  state.lastEcoAt = now; let changed = false;
   for (const tank of state.tanks) {
     const count = tank.creatures.length, excess = Math.max(0, count - TANK_MAX_CAPACITY);
     const targetTemp = tank.ledOn ? 24.8 + (tank.ledLevel - 1) * 0.7 : 21.5;
     tank.temp = Number(((tank.temp ?? 25) + (targetTemp - (tank.temp ?? 25)) * 0.15).toFixed(1));
     const wasteLoad = wasteParticles * 0.02 + count * 0.015;
-    if (tank.filterOn) {
-      tank.ammonia = Math.max(0, Number(((tank.ammonia ?? 0) + wasteLoad - 0.06 * tank.filterLevel).toFixed(2)));
-      tank.waterQuality = Math.min(100, (tank.waterQuality ?? 100) + 0.9 * tank.filterLevel - tank.ammonia * 2.2);
-    } else {
-      tank.ammonia = Math.min(5.0, Number(((tank.ammonia ?? 0) + 0.18 + wasteLoad).toFixed(2)));
-      tank.waterQuality = Math.max(0, (tank.waterQuality ?? 100) - (4.2 + count * 0.4));
-    }
-    wasteParticles = Math.max(0, wasteParticles - (tank.filterOn ? 2 : 0));
-    tank.ph = Number((7.2 - tank.ammonia * 0.25).toFixed(1));
-    const oxyGain = (tank.airOn ? 5.5 : 0) + (tank.filterOn ? 2.5 : 0);
-    const oxyDrain = count * 1.15 + (excess > 0 ? excess * 3.8 : 0);
-    tank.oxygen = Math.max(0, Math.min(100, (tank.oxygen ?? 100) + oxyGain - oxyDrain));
+    if (tank.filterOn) { tank.ammonia = Math.max(0, Number(((tank.ammonia ?? 0) + wasteLoad - 0.06 * tank.filterLevel).toFixed(2))); tank.waterQuality = Math.min(100, (tank.waterQuality ?? 100) + 0.9 * tank.filterLevel - tank.ammonia * 2.2); }
+    else { tank.ammonia = Math.min(5.0, Number(((tank.ammonia ?? 0) + 0.18 + wasteLoad).toFixed(2))); tank.waterQuality = Math.max(0, (tank.waterQuality ?? 100) - (4.2 + count * 0.4)); }
+    wasteParticles = Math.max(0, wasteParticles - (tank.filterOn ? 2 : 0)); tank.ph = Number((7.2 - tank.ammonia * 0.25).toFixed(1));
+    tank.oxygen = Math.max(0, Math.min(100, (tank.oxygen ?? 100) + (tank.airOn ? 5.5 : 0) + (tank.filterOn ? 2.5 : 0) - (count * 1.15 + (excess > 0 ? excess * 3.8 : 0))));
     const suffocating = tank.oxygen < 25, toxicWater = tank.waterQuality < 35 || tank.ammonia >= 1.2;
     for (let i = tank.creatures.length - 1; i >= 0; i--) {
       const c = tank.creatures[i];
-      let dStress = -1.2 + (!tank.filterOn ? 5.5 : 0) + (!tank.ledOn ? 3.0 : 0) + (toxicWater ? 6.0 : 0) + (suffocating ? 10.0 : 0);
-      c.stress = Math.max(0, Math.min(100, (c.stress || 0) + dStress));
+      c.stress = Math.max(0, Math.min(100, (c.stress || 0) - 1.2 + (!tank.filterOn ? 5.5 : 0) + (!tank.ledOn ? 3.0 : 0) + (toxicWater ? 6.0 : 0) + (suffocating ? 10.0 : 0)));
       if (suffocating || toxicWater || c.stress >= 85) c.hp = (c.hp ?? 100) - (suffocating ? 24 : 13);
       else {
         c.hp = Math.min(100, (c.hp ?? 100) + 3);
         if ((c.growth ?? 1) < 1) {
-          const prev = getStageLabel(c.growth); c.growth = Math.min(1, c.growth + 0.035);
-          c.size = (c.baseSize || 1) * (0.55 + 0.45 * c.growth);
-          const next = getStageLabel(c.growth);
-          if (prev !== next) addLog(`🌱 ${c.nickname || c.name}이(가) ${next}로 성장!`);
+          const prev = getStageLabel(c.growth); c.growth = Math.min(1, c.growth + 0.035); c.size = (c.baseSize || 1) * (0.55 + 0.45 * c.growth);
+          if (prev !== getStageLabel(c.growth)) addLog(`🌱 ${c.nickname || c.name}이(가) ${getStageLabel(c.growth)}로 성장!`);
         }
       }
       if (c.hp <= 0) { addLog(`💀 ${tank.name}: ${suffocating ? '과밀 질사' : '수질 악화'}로 ${c.nickname || c.name} 폐사!`); tank.creatures.splice(i, 1); changed = true; }
     }
   }
-  if (changed) { renderTabs(); renderInfoGrid(); saveState(); }
+  if (changed) { renderTabs(); renderInfoGrid(); saveState(true); }
 }
-
 function renderInfoGrid() {
   const tank = state.tanks[state.activeTank], conflicts = getTankConflicts(tank);
   const avgStress = tank.creatures.length ? Math.round(tank.creatures.reduce((s, c) => s + (c.stress || 0), 0) / tank.creatures.length) : 0;
   const wq = Math.round(tank.waterQuality ?? 100), oxy = Math.round(tank.oxygen ?? 100);
-  document.getElementById('waterValEl').textContent = `${wq}%`; document.getElementById('waterBarEl').style.width = `${wq}%`;
-  document.getElementById('waterBarEl').style.background = wq > 60 ? '#34d399' : wq > 30 ? '#fbbf24' : '#f87171';
-  document.getElementById('oxyValEl').textContent = `${oxy}%`; document.getElementById('oxyBarEl').style.width = `${oxy}%`;
-  document.getElementById('oxyBarEl').style.background = oxy > 55 ? '#38bdf8' : oxy > 25 ? '#fbbf24' : '#f87171';
-  document.getElementById('stressValEl').textContent = `${avgStress}%`; document.getElementById('stressBarEl').style.width = `${avgStress}%`;
-  document.getElementById('stressBarEl').style.background = avgStress < 35 ? '#34d399' : avgStress < 70 ? '#fbbf24' : '#f87171';
-  document.getElementById('ammoEl').textContent = `${(tank.ammonia ?? 0).toFixed(2)} ppm`;
-  document.getElementById('tempEl').textContent = `${(tank.temp ?? 25).toFixed(1)}°C`;
-  document.getElementById('phEl').textContent = `${(tank.ph ?? 7).toFixed(1)}`;
-  const selCreature = tank.creatures.find(c => c.id === selectedCreatureId), selDecor = tank.decors.find(d => d.id === selectedDecorId);
+  document.getElementById('waterValEl').textContent = `${wq}%`; document.getElementById('waterBarEl').style.width = `${wq}%`; document.getElementById('waterBarEl').style.background = wq > 60 ? '#34d399' : wq > 30 ? '#fbbf24' : '#f87171';
+  document.getElementById('oxyValEl').textContent = `${oxy}%`; document.getElementById('oxyBarEl').style.width = `${oxy}%`; document.getElementById('oxyBarEl').style.background = oxy > 55 ? '#38bdf8' : oxy > 25 ? '#fbbf24' : '#f87171';
+  document.getElementById('stressValEl').textContent = `${avgStress}%`; document.getElementById('stressBarEl').style.width = `${avgStress}%`; document.getElementById('stressBarEl').style.background = avgStress < 35 ? '#34d399' : avgStress < 70 ? '#fbbf24' : '#f87171';
+  document.getElementById('ammoEl').textContent = `${(tank.ammonia ?? 0).toFixed(2)} ppm`; document.getElementById('tempEl').textContent = `${(tank.temp ?? 25).toFixed(1)}°C`; document.getElementById('phEl').textContent = `${(tank.ph ?? 7).toFixed(1)}`;
+  const selC = tank.creatures.find(c => c.id === selectedCreatureId), selD = tank.decors.find(d => d.id === selectedDecorId);
   document.getElementById('infoTankSummary').textContent = `${tank.creatures.length}/${TANK_MAX_CAPACITY}마리 · 조형물 ${tank.decors.length}개`;
   document.getElementById('infoEquipSummary').textContent = `여과 Lv.${tank.filterLevel}(${tank.filterOn ? 'ON' : 'OFF'}) · LED ${tank.ledOn ? 'ON' : 'OFF'}`;
-  document.getElementById('infoSelected').textContent = selCreature ? `${selCreature.nickname || selCreature.name} · ${getStageLabel(selCreature.growth ?? 1)}` : selDecor ? `${selDecor.name}` : '없음';
+  document.getElementById('infoSelected').textContent = selC ? `${selC.nickname || selC.name} · ${getStageLabel(selC.growth ?? 1)}` : selD ? `${selD.name}` : '없음';
   document.getElementById('infoRiskSummary').textContent = oxy < 25 ? '🚨 질사 직전!' : !tank.filterOn ? '🚨 여과 OFF' : conflicts.length ? `${conflicts.length}건 주의` : '안전';
   const banner = document.getElementById('compatBanner');
-  if (oxy < 25 || !tank.filterOn || conflicts.length) {
-    banner.className = 'compat-banner warn';
-    banner.textContent = `⚠️ 경고: ${[oxy < 25 ? '산소 부족 질사 위험' : '', !tank.filterOn ? '여과기 OFF' : '', ...conflicts].filter(Boolean).join(' · ')}`;
-  } else { banner.className = 'compat-banner'; banner.textContent = '✅ 수질·산소·합사 상태 양호'; }
+  banner.className = (oxy < 25 || !tank.filterOn || conflicts.length) ? 'compat-banner warn' : 'compat-banner';
+  banner.textContent = (oxy < 25 || !tank.filterOn || conflicts.length) ? `⚠️ 경고: ${[oxy < 25 ? '산소 부족 질사 위험' : '', !tank.filterOn ? '여과기 OFF' : '', ...conflicts].filter(Boolean).join(' · ')}` : '✅ 수질·산소·합사 상태 양호';
   document.getElementById('filterToggleBtn').textContent = tank.filterOn ? '💧 여과기 ON' : '💧 여과기 OFF';
-  document.getElementById('filterToggleBtn').classList.toggle('active', tank.filterOn);
-  document.getElementById('filterToggleBtn').classList.toggle('danger-btn', !tank.filterOn);
-  document.getElementById('ledToggleBtn').textContent = tank.ledOn ? '💡 LED 조명 ON' : '💡 LED 조명 OFF';
-  document.getElementById('ledToggleBtn').classList.toggle('active', tank.ledOn);
+  document.getElementById('filterToggleBtn').classList.toggle('active', tank.filterOn); document.getElementById('filterToggleBtn').classList.toggle('danger-btn', !tank.filterOn);
+  document.getElementById('ledToggleBtn').textContent = tank.ledOn ? '💡 LED 조명 ON' : '💡 LED 조명 OFF'; document.getElementById('ledToggleBtn').classList.toggle('active', tank.ledOn);
   document.getElementById('airStoneBtn').textContent = tank.airOn ? '🫧 기포기 ON' : '🫧 기포기 OFF';
 }
 
@@ -833,48 +754,36 @@ function renderTabs() {
     const warn = (!t.filterOn || (t.oxygen ?? 100) < 30 || getTankConflicts(t).length) ? ' ⚠️' : '';
     btn.textContent = `${t.name} (${t.creatures.length}/${TANK_MAX_CAPACITY})${warn}`;
     if (idx === state.activeTank) btn.classList.add('active');
-    btn.onclick = () => { state.activeTank = idx; selectedDecorId = null; selectedCreatureId = null; renderTabs(); renderInfoGrid(); renderShop(); saveState(); };
+    btn.onclick = () => { state.activeTank = idx; selectedDecorId = null; selectedCreatureId = null; renderTabs(); renderInfoGrid(); renderShop(); saveState(true); };
     wrap.appendChild(btn);
   });
 }
 function renderCatTabs() {
   const wrap = document.getElementById('catTabs'); wrap.innerHTML = '';
-  CATEGORIES.forEach(c => {
-    const btn = document.createElement('button'); btn.textContent = c.label;
-    if (state.activeCat === c.id) btn.classList.add('active');
-    btn.onclick = () => { state.activeCat = c.id; renderCatTabs(); renderShop(); saveState(); };
-    wrap.appendChild(btn);
-  });
+  CATEGORIES.forEach(c => { const btn = document.createElement('button'); btn.textContent = c.label; if (state.activeCat === c.id) btn.classList.add('active'); btn.onclick = () => { state.activeCat = c.id; renderCatTabs(); renderShop(); saveState(true); }; wrap.appendChild(btn); });
 }
 function renderShop() {
-  const grid = document.getElementById('shopGrid'); grid.innerHTML = '';
-  const tank = state.tanks[state.activeTank];
-  const items = state.activeCat === 'all' ? CATALOG : CATALOG.filter(i => i.cat === state.activeCat);
-  items.forEach(item => {
+  const grid = document.getElementById('shopGrid'); grid.innerHTML = ''; const tank = state.tanks[state.activeTank];
+  (state.activeCat === 'all' ? CATALOG : CATALOG.filter(i => i.cat === state.activeCat)).forEach(item => {
     const btn = document.createElement('button'); btn.className = 'item-btn';
     let note = item.warnText || '';
-    if (item.kind !== 'decor') {
-      if (tank.creatures.some(c => (item.eats || []).includes(c.group))) note = '⚠️ 기존 생물 포식';
-      else if (tank.creatures.some(c => (c.eats || []).includes(item.group))) note = '⚠️ 잡아먹힘 주의';
-    }
+    if (item.kind !== 'decor') { if (tank.creatures.some(c => (item.eats || []).includes(c.group))) note = '⚠️ 기존 생물 포식'; else if (tank.creatures.some(c => (c.eats || []).includes(item.group))) note = '⚠️ 잡아먹힘 주의'; }
     btn.innerHTML = `<strong>${item.name}</strong><span>💰 ${item.price}</span>${note ? `<span class="conflict">${note}</span>` : ''}`;
-    btn.onclick = () => enqueueOrder(item.id, item.name, item.kind, item.price);
-    grid.appendChild(btn);
+    btn.onclick = () => enqueueOrder(item.id, item.name, item.kind, item.price); grid.appendChild(btn);
   });
 }
 function enqueueOrder(catalogId, name, kind, price) {
   if (state.coins < price) return addLog('코인이 부족합니다!');
   state.coins -= price;
   state.deliveries.push({ id: Math.random().toString(36).slice(2, 9), catalogId, name, kind, tankIndex: state.activeTank, arriveAt: Date.now() + DELIVERY_DURATION_MS });
-  addLog(`${name} 주문 완료 (5초 배송)`); renderHUD(); renderDeliveries(); saveState();
+  addLog(`${name} 주문 완료 (5분 배송 · 1클릭 -5초)`); renderHUD(); renderDeliveries(); saveState(true);
 }
 function renderMarket() {
   const el = document.getElementById('marketList'); el.innerHTML = '';
   (state.marketItems || []).forEach(m => {
     const row = document.createElement('div'); row.className = 'market-row';
     row.innerHTML = `<div><strong>${m.name}</strong><br><span style="color:var(--muted)">💰 ${m.price}</span></div><button class="primary">낙찰</button>`;
-    row.querySelector('button').onclick = () => enqueueOrder(m.catalogId, m.name, 'fish', m.price);
-    el.appendChild(row);
+    row.querySelector('button').onclick = () => enqueueOrder(m.catalogId, m.name, 'fish', m.price); el.appendChild(row);
   });
 }
 function renderDeliveries() {
@@ -882,10 +791,11 @@ function renderDeliveries() {
   if (!state.deliveries.length) { list.innerHTML = '<div style="color:var(--muted);font-size:12px;">대기 중인 택배가 없습니다.</div>'; return; }
   list.innerHTML = '';
   state.deliveries.forEach(d => {
-    const leftSec = Math.max(0, (d.arriveAt - now) / 1000).toFixed(1);
+    const leftSec = Math.max(0, Math.ceil((d.arriveAt - now) / 1000));
+    const mm = String(Math.floor(leftSec / 60)).padStart(2, '0'), ss = String(leftSec % 60).padStart(2, '0');
     const row = document.createElement('div'); row.className = 'delivery-item';
-    row.innerHTML = `<div><strong>${d.name}</strong><br><span style="color:var(--muted)">${state.tanks[d.tankIndex]?.name || '어항'} · ${leftSec}초</span></div><button class="primary">⚡ -5초</button>`;
-    row.querySelector('button').onclick = () => { d.arriveAt = 0; processDeliveries(true); };
+    row.innerHTML = `<div><strong>${d.name}</strong><br><span style="color:var(--muted)">${state.tanks[d.tankIndex]?.name || '어항'} · ${mm}:${ss}</span></div><button class="primary">⚡ -5초</button>`;
+    row.querySelector('button').onclick = () => { d.arriveAt = Math.max(Date.now(), d.arriveAt - DELIVERY_STEP_MS); processDeliveries(true); };
     list.appendChild(row);
   });
 }
@@ -900,194 +810,150 @@ function processDeliveries(forceRender = false) {
     } else remaining.push(d);
   }
   state.deliveries = remaining;
-  if (changed || forceRender) { renderTabs(); renderInfoGrid(); renderShop(); renderDeliveries(); saveState(); }
+  if (changed || forceRender) { renderTabs(); renderInfoGrid(); renderShop(); renderDeliveries(); saveState(true); }
 }
 function processPredation(now) {
   if (now - (state.lastPredationAt || 0) < PREDATION_INTERVAL_MS) return;
   state.lastPredationAt = now; let changed = false;
   for (const tank of state.tanks) {
     const creatures = tank.creatures; if (creatures.length < 2) continue;
-    const hasTurtle = creatures.some(c => c.group === 'turtle'), hasAxolotl = creatures.some(c => c.group === 'axolotl');
-    if (hasTurtle && hasAxolotl) {
+    if (creatures.some(c => c.group === 'turtle') && creatures.some(c => c.group === 'axolotl')) {
       for (let i = creatures.length - 1; i >= 0; i--) {
         const c = creatures[i];
-        if (c.group === 'turtle' || c.group === 'axolotl') {
-          c.stress = Math.min(100, (c.stress || 0) + 25); c.hp = (c.hp ?? 100) - 25;
-          if (c.hp <= 0) { addLog(`💀 ${tank.name} 합사 스트레스로 ${c.nickname || c.name} 사망!`); creatures.splice(i, 1); changed = true; }
-        }
+        if (c.group === 'turtle' || c.group === 'axolotl') { c.stress = Math.min(100, (c.stress || 0) + 25); c.hp = (c.hp ?? 100) - 25; if (c.hp <= 0) { addLog(`💀 ${tank.name} 합사 스트레스로 ${c.nickname || c.name} 사망!`); creatures.splice(i, 1); changed = true; } }
       }
     }
     for (let i = 0; i < creatures.length; i++) {
       const pred = creatures[i]; if (!pred || !pred.eats || !pred.eats.length) continue;
       const preyIdx = creatures.findIndex((prey, j) => j !== i && pred.eats.includes(prey.group));
-      if (preyIdx !== -1 && Math.random() < 0.45) {
-        const prey = creatures[preyIdx]; addLog(`🦈 ${pred.nickname || pred.name}이(가) ${prey.nickname || prey.name} 포식!`);
-        creatures.splice(preyIdx, 1); if (preyIdx < i) i--; changed = true; break;
-      }
+      if (preyIdx !== -1 && Math.random() < 0.45) { const prey = creatures[preyIdx]; addLog(`🦈 ${pred.nickname || pred.name}이(가) ${prey.nickname || prey.name} 포식!`); creatures.splice(preyIdx, 1); if (preyIdx < i) i--; changed = true; break; }
     }
   }
-  if (changed) { renderTabs(); renderInfoGrid(); renderShop(); saveState(); }
+  if (changed) { renderTabs(); renderInfoGrid(); renderShop(); saveState(true); }
 }
 function tryBreed(tank, now) {
-  if (!tank.filterOn || (tank.waterQuality ?? 100) < 65 || (tank.oxygen ?? 100) < 60) return;
-  if (tank.creatures.length >= TANK_MAX_CAPACITY || now - tank.lastBreedAt < BREED_INTERVAL_MS) return;
-  tank.lastBreedAt = now;
-  const counts = {};
+  if (!tank.filterOn || (tank.waterQuality ?? 100) < 65 || (tank.oxygen ?? 100) < 60 || tank.creatures.length >= TANK_MAX_CAPACITY || now - tank.lastBreedAt < BREED_INTERVAL_MS) return;
+  tank.lastBreedAt = now; const counts = {};
   for (const c of tank.creatures) if (c.breedable && (c.growth ?? 1) >= 1) counts[c.catalogId] = (counts[c.catalogId] || 0) + 1;
   const pairs = Object.entries(counts).filter(([, n]) => n >= 2).map(([k]) => k);
   if (!pairs.length || Math.random() > 0.45) return;
   const chosen = pairs[Math.floor(Math.random() * pairs.length)];
-  const baby = makeCreature(chosen, 0.3 + Math.random() * 0.4, 0.45 + Math.random() * 0.3, 0.1);
-  tank.creatures.push(baby); unlockCatalogId(chosen); state.coins += 20;
-  addLog(`🧬 ${tank.name}에서 ${baby.name} 치어 번식! (+20코인)`); renderTabs(); renderHUD();
+  tank.creatures.push(makeCreature(chosen, 0.3 + Math.random() * 0.4, 0.45 + Math.random() * 0.3, 0.1));
+  unlockCatalogId(chosen); state.coins += 20; addLog(`🧬 ${tank.name}에서 치어 번식! (+20코인)`); renderTabs(); renderHUD(); saveState(true);
 }
 function renderDex() {
   const unlocked = new Set(state.unlockedIds || []);
   document.getElementById('dexSummary').textContent = `수집률: ${unlocked.size} / ${CATALOG.length}`;
-  document.getElementById('dexGrid').innerHTML = CATALOG.map(item => {
-    const ok = unlocked.has(item.id);
-    return `<div class="dex-card ${ok ? '' : 'locked'}"><strong>${ok ? '✅' : '🔒'} ${item.name}</strong><br><span style="color:var(--muted)">${item.kind === 'decor' ? '조형물' : '생물'} · 희귀 ${item.rarity}x</span></div>`;
-  }).join('');
+  document.getElementById('dexGrid').innerHTML = CATALOG.map(item => `<div class="dex-card ${unlocked.has(item.id) ? '' : 'locked'}"><strong>${unlocked.has(item.id) ? '✅' : '🔒'} ${item.name}</strong><br><span style="color:var(--muted)">${item.kind === 'decor' ? '조형물' : '생물'} · 희귀 ${item.rarity}x</span></div>`).join('');
 }
 function renderLogs() { document.getElementById('logEl').innerHTML = state.logs.map(l => `<div>${l}</div>`).join(''); }
 function renderHUD() {
-  const now = Date.now(), tank = state.tanks[state.activeTank];
-  syncSandbagWindow(now);
+  const now = Date.now(), tank = state.tanks[state.activeTank]; syncSandbagWindow(now);
   const breedLeft = Math.max(0, Math.ceil((BREED_INTERVAL_MS - (now - tank.lastBreedAt)) / 1000));
   const tourLeftSec = Math.max(0, Math.ceil((state.tourNextAt - now) / 1000));
-  const tmm = String(Math.floor(tourLeftSec / 60)).padStart(2, '0'), tss = String(tourLeftSec % 60).padStart(2, '0');
-  const stock = Math.max(0, state.foodStock ?? 0);
-  const est = evaluateTourReward(tank);
-  document.getElementById('coinsEl').textContent = `💰 ${state.coins}`;
-  document.getElementById('foodEl').textContent = `🌾 먹이 ${stock}`;
-  document.getElementById('foodStockText').textContent = `남은 재고: ${stock}`;
-  document.getElementById('feedBtn').disabled = stock <= 0;
-  document.getElementById('tourEl').textContent = `🎟️ 관광권 ${state.tourTicket}/${TOUR_MAX_TICKETS}`;
-  document.getElementById('tourBtn').disabled = state.tourTicket <= 0;
+  const stock = Math.max(0, state.foodStock ?? 0), est = evaluateTourReward(tank);
+  document.getElementById('coinsEl').textContent = `💰 ${state.coins}`; document.getElementById('foodEl').textContent = `🌾 먹이 ${stock}`; document.getElementById('foodStockText').textContent = `남은 재고: ${stock}`;
+  document.getElementById('feedBtn').disabled = stock <= 0; document.getElementById('tourEl').textContent = `🎟️ 관광권 ${state.tourTicket}/${TOUR_MAX_TICKETS}`; document.getElementById('tourBtn').disabled = state.tourTicket <= 0;
   document.getElementById('tourEstimateEl').textContent = `예상: +${est.reward}원 (종 ${est.uniqueSpecies} · 퀄리티 ${est.qualityPct}%)`;
-  document.getElementById('tourTimerEl').textContent = state.tourTicket >= TOUR_MAX_TICKETS ? '최대 충전 완료' : `다음 충전 ${tmm}:${tss}`;
-  document.getElementById('breedInfoEl').textContent = `🧬 번식 ${breedLeft}s`;
-  document.getElementById('nameChargeEl').textContent = `🏷️ 이름 ${state.namingCharges}/${NAME_MAX_CHARGES}`;
-  document.getElementById('sandbagHitsEl').textContent = `총 타격: ${state.sandbagHits || 0}회`;
-  document.getElementById('sandbagCapEl').textContent = `이번 분: ${state.sandbagMinuteEarned || 0} / ${SANDBAG_MINUTE_CAP}원`;
+  document.getElementById('tourTimerEl').textContent = state.tourTicket >= TOUR_MAX_TICKETS ? '최대 충전 완료' : `다음 충전 ${String(Math.floor(tourLeftSec / 60)).padStart(2, '0')}:${String(tourLeftSec % 60).padStart(2, '0')}`;
+  document.getElementById('breedInfoEl').textContent = `🧬 번식 ${breedLeft}s`; document.getElementById('nameChargeEl').textContent = `🏷️ 이름 ${state.namingCharges}/${NAME_MAX_CHARGES}`;
+  document.getElementById('sandbagHitsEl').textContent = `총 타격: ${state.sandbagHits || 0}회`; document.getElementById('sandbagCapEl').textContent = `이번 분: ${state.sandbagMinuteEarned || 0} / ${SANDBAG_MINUTE_CAP}원`;
 }
 
-// 샌드백 (1클릭 +2원, 분당 최대 200원)
 const sandbagBtn = document.getElementById('sandbagBtn');
 sandbagBtn.onclick = () => {
-  const now = Date.now(); syncSandbagWindow(now);
-  state.sandbagHits = (state.sandbagHits || 0) + 1;
-  const remain = Math.max(0, SANDBAG_MINUTE_CAP - (state.sandbagMinuteEarned || 0));
-  const gain = Math.min(SANDBAG_PER_CLICK, remain);
+  const now = Date.now(); syncSandbagWindow(now); state.sandbagHits = (state.sandbagHits || 0) + 1;
+  const gain = Math.min(SANDBAG_PER_CLICK, Math.max(0, SANDBAG_MINUTE_CAP - (state.sandbagMinuteEarned || 0)));
   state.coins += gain; state.sandbagMinuteEarned = (state.sandbagMinuteEarned || 0) + gain;
-  sandbagBtn.classList.add('hit'); setTimeout(() => sandbagBtn.classList.remove('hit'), 110);
-  renderHUD(); saveState();
+  sandbagBtn.classList.add('hit'); setTimeout(() => sandbagBtn.classList.remove('hit'), 110); renderHUD(); saveState();
 };
-
-// 관광권 사용 (종류·희귀도·어항 퀄리티 평가)
 document.getElementById('tourBtn').onclick = () => {
   if (state.tourTicket <= 0) return addLog('관광권이 없습니다. 10분마다 1회 충전됩니다.');
-  const tank = state.tanks[state.activeTank];
-  const est = evaluateTourReward(tank);
-  state.tourTicket -= 1;
-  if (!state.tourNextAt || Date.now() >= state.tourNextAt) state.tourNextAt = Date.now() + TOUR_REFILL_MS;
-  state.coins += est.reward;
-  tank.creatures.forEach(c => { c.stress = Math.max(0, (c.stress || 0) - 18); });
-  addLog(`🎟️ ${tank.name} 관광 평가 완료! +${est.reward}원 (종 ${est.uniqueSpecies} · 퀄리티 ${est.qualityPct}%)`);
-  renderHUD(); renderInfoGrid(); saveState();
+  const tank = state.tanks[state.activeTank], est = evaluateTourReward(tank);
+  state.tourTicket -= 1; if (!state.tourNextAt || Date.now() >= state.tourNextAt) state.tourNextAt = Date.now() + TOUR_REFILL_MS;
+  state.coins += est.reward; tank.creatures.forEach(c => { c.stress = Math.max(0, (c.stress || 0) - 18); });
+  addLog(`🎟️ ${tank.name} 관광 평가 완료! +${est.reward}원`); renderHUD(); renderInfoGrid(); saveState(true);
 };
-
 document.getElementById('buyFoodBtn').onclick = buyFoodPack;
 document.getElementById('feedBtn').onclick = () => { if (spawnFood(undefined, undefined, 3)) addLog('🍖 산 사료 3알 급여'); };
-document.getElementById('filterToggleBtn').onclick = () => { const t = state.tanks[state.activeTank]; t.filterOn = !t.filterOn; addLog(t.filterOn ? '💧 여과기 ON' : '⚠️ 여과기 OFF'); renderTabs(); renderInfoGrid(); saveState(); };
-document.getElementById('airStoneBtn').onclick = () => { const t = state.tanks[state.activeTank]; t.airOn = !t.airOn; addLog(t.airOn ? '🫧 기포기 ON' : '⚠️ 기포기 OFF'); renderInfoGrid(); saveState(); };
-document.getElementById('ledToggleBtn').onclick = () => { const t = state.tanks[state.activeTank]; t.ledOn = !t.ledOn; addLog(t.ledOn ? '💡 LED ON' : '💡 LED OFF'); renderInfoGrid(); saveState(); };
-document.getElementById('waterChangeBtn').onclick = () => {
-  if (state.coins < 25) return addLog('환수 비용(25코인)이 부족합니다.');
-  const t = state.tanks[state.activeTank]; state.coins -= 25;
-  t.waterQuality = Math.min(100, (t.waterQuality ?? 100) + 25); t.ammonia = Math.max(0, Number(((t.ammonia ?? 0) - 0.45).toFixed(2)));
-  addLog('🔄 환수 완료 (+25% 수질)'); renderHUD(); renderInfoGrid(); saveState();
-};
-document.getElementById('buyFilterBtn').onclick = () => {
-  if (state.coins < 120) return addLog('코인이 부족합니다.');
-  const t = state.tanks[state.activeTank]; state.coins -= 120; t.filterLevel = (t.filterLevel || 1) + 1; t.filterOn = true;
-  addLog(`⚙️ 여과기 Lv.${t.filterLevel} 업그레이드!`); renderHUD(); renderInfoGrid(); saveState();
-};
-document.getElementById('buyLedBtn').onclick = () => {
-  if (state.coins < 100) return addLog('코인이 부족합니다.');
-  const t = state.tanks[state.activeTank]; state.coins -= 100; t.ledLevel = (t.ledLevel || 1) + 1; t.ledOn = true;
-  addLog(`🌈 LED Lv.${t.ledLevel} 업그레이드!`); renderHUD(); renderInfoGrid(); saveState();
-};
-document.getElementById('renameBtn').onclick = () => {
-  const t = state.tanks[state.activeTank], target = t.creatures.find(c => c.id === selectedCreatureId);
-  const nick = document.getElementById('nameInput').value.trim();
-  if (!target) return addLog('어항에서 생물을 먼저 클릭하세요.'); if (!nick) return addLog('새 이름을 입력하세요.');
-  if (state.namingCharges <= 0) return addLog('이름 짓기 횟수가 없습니다.');
-  target.nickname = nick; state.namingCharges -= 1; document.getElementById('nameInput').value = '';
-  addLog(`🏷️ ${target.name}에게 "${nick}" 이름 부여!`); renderInfoGrid(); renderHUD(); saveState();
-};
-
+document.getElementById('filterToggleBtn').onclick = () => { const t = state.tanks[state.activeTank]; t.filterOn = !t.filterOn; addLog(t.filterOn ? '💧 여과기 ON' : '⚠️ 여과기 OFF'); renderTabs(); renderInfoGrid(); saveState(true); };
+document.getElementById('airStoneBtn').onclick = () => { const t = state.tanks[state.activeTank]; t.airOn = !t.airOn; addLog(t.airOn ? '🫧 기포기 ON' : '⚠️ 기포기 OFF'); renderInfoGrid(); saveState(true); };
+document.getElementById('ledToggleBtn').onclick = () => { const t = state.tanks[state.activeTank]; t.ledOn = !t.ledOn; addLog(t.ledOn ? '💡 LED ON' : '💡 LED OFF'); renderInfoGrid(); saveState(true); };
+document.getElementById('waterChangeBtn').onclick = () => { if (state.coins < 25) return addLog('환수 비용(25코인)이 부족합니다.'); const t = state.tanks[state.activeTank]; state.coins -= 25; t.waterQuality = Math.min(100, (t.waterQuality ?? 100) + 25); t.ammonia = Math.max(0, Number(((t.ammonia ?? 0) - 0.45).toFixed(2))); addLog('🔄 환수 완료 (+25% 수질)'); renderHUD(); renderInfoGrid(); saveState(true); };
+document.getElementById('buyFilterBtn').onclick = () => { if (state.coins < 120) return addLog('코인이 부족합니다.'); const t = state.tanks[state.activeTank]; state.coins -= 120; t.filterLevel = (t.filterLevel || 1) + 1; t.filterOn = true; addLog(`⚙️ 여과기 Lv.${t.filterLevel} 업그레이드!`); renderHUD(); renderInfoGrid(); saveState(true); };
+document.getElementById('buyLedBtn').onclick = () => { if (state.coins < 100) return addLog('코인이 부족합니다.'); const t = state.tanks[state.activeTank]; state.coins -= 100; t.ledLevel = (t.ledLevel || 1) + 1; t.ledOn = true; addLog(`🌈 LED Lv.${t.ledLevel} 업그레이드!`); renderHUD(); renderInfoGrid(); saveState(true); };
+document.getElementById('renameBtn').onclick = () => { const t = state.tanks[state.activeTank], target = t.creatures.find(c => c.id === selectedCreatureId), nick = document.getElementById('nameInput').value.trim(); if (!target) return addLog('어항에서 생물을 먼저 클릭하세요.'); if (!nick) return addLog('새 이름을 입력하세요.'); if (state.namingCharges <= 0) return addLog('이름 짓기 횟수가 없습니다.'); target.nickname = nick; state.namingCharges -= 1; document.getElementById('nameInput').value = ''; addLog(`🏷️ ${target.name}에게 "${nick}" 이름 부여!`); renderInfoGrid(); renderHUD(); saveState(true); };
 document.getElementById('couponBtn').onclick = () => {
   const code = document.getElementById('couponInput').value.trim().toLowerCase();
-  if (code === TOUR_COUPON_CODE) {
-    if (state.tourCouponUsed) return addLog('이미 사용한 쿠폰(no auto)입니다.');
-    state.tourCouponUsed = true;
-    state.tourTicket = Math.min(TOUR_MAX_TICKETS, (state.tourTicket || 0) + 3);
-    addLog('🎟️ 쿠폰 no auto 적용! 관광권 +3개 지급');
-    renderHUD(); saveState(); return;
-  }
-  if (code !== COUPON_CODE) return addLog('유효하지 않은 쿠폰 코드입니다.');
-  if (state.couponUsed) return addLog('이미 사용한 쿠폰입니다.');
-  state.couponUsed = true; state.coins += 200;
-  addLog('🎁 쿠폰 dyzonzal 적용! +200코인'); renderHUD(); saveState();
+  if (code === TOUR_COUPON_CODE) { if (state.tourCouponUsed) return addLog('이미 사용한 쿠폰(no auto)입니다.'); state.tourCouponUsed = true; state.tourTicket = Math.min(TOUR_MAX_TICKETS, (state.tourTicket || 0) + 3); addLog('🎟️ 쿠폰 no auto 적용! 관광권 +3개 지급'); renderHUD(); saveState(true); return; }
+  if (code !== COUPON_CODE) return addLog('유효하지 않은 쿠폰 코드입니다.'); if (state.couponUsed) return addLog('이미 사용한 쿠폰입니다.');
+  state.couponUsed = true; state.coins += 200; addLog('🎁 쿠폰 dyzonzal 적용! +200코인'); renderHUD(); saveState(true);
 };
-
 const patchModal = document.getElementById('patchModal'), dexModal = document.getElementById('dexModal');
-function openPatch() { patchModal.classList.add('open'); }
-function closePatch() { patchModal.classList.remove('open'); state.seenPatch = true; saveState(); }
+function openPatch() { patchModal.classList.add('open'); } function closePatch() { patchModal.classList.remove('open'); state.seenPatch = true; saveState(true); }
 document.getElementById('patchBtn').onclick = openPatch; document.getElementById('closeModalBtn').onclick = closePatch;
 document.getElementById('modalCode').onclick = () => { document.getElementById('couponInput').value = TOUR_COUPON_CODE; closePatch(); document.getElementById('couponBtn').click(); };
-document.getElementById('dexBtn').onclick = () => { renderDex(); dexModal.classList.add('open'); };
-document.getElementById('closeDexBtn').onclick = () => dexModal.classList.remove('open');
+document.getElementById('dexBtn').onclick = () => { renderDex(); dexModal.classList.add('open'); }; document.getElementById('closeDexBtn').onclick = () => dexModal.classList.remove('open');
 
 function canvasPos(e) { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * canvas.width, y: ((e.clientY - r.top) / r.height) * canvas.height }; }
 canvas.addEventListener('pointerdown', e => {
   const p = canvasPos(e), tank = state.tanks[state.activeTank];
   if (editMode) {
-    for (let i = tank.decors.length - 1; i >= 0; i--) {
-      const d = tank.decors[i], dx = d.x * canvas.width, dy = d.y * canvas.height;
-      if (Math.abs(p.x - dx) <= d.w * 0.55 && Math.abs(p.y - dy) <= d.h * 0.55) { selectedDecorId = d.id; selectedCreatureId = null; draggingDecorId = d.id; dragOffset = { x: p.x - dx, y: p.y - dy }; canvas.classList.add('dragging'); renderInfoGrid(); return; }
-    }
-    for (let i = tank.creatures.length - 1; i >= 0; i--) {
-      const c = tank.creatures[i], cx = c.x * canvas.width, cy = c.y * canvas.height;
-      if (Math.hypot(p.x - cx, p.y - cy) <= 34 * c.size) { selectedCreatureId = c.id; selectedDecorId = null; document.getElementById('nameInput').value = c.nickname || ''; renderInfoGrid(); return; }
-    }
+    for (let i = tank.decors.length - 1; i >= 0; i--) { const d = tank.decors[i], dx = d.x * canvas.width, dy = d.y * canvas.height; if (Math.abs(p.x - dx) <= d.w * 0.55 && Math.abs(p.y - dy) <= d.h * 0.55) { selectedDecorId = d.id; selectedCreatureId = null; draggingDecorId = d.id; dragOffset = { x: p.x - dx, y: p.y - dy }; canvas.classList.add('dragging'); renderInfoGrid(); return; } }
+    for (let i = tank.creatures.length - 1; i >= 0; i--) { const c = tank.creatures[i], cx = c.x * canvas.width, cy = c.y * canvas.height; if (Math.hypot(p.x - cx, p.y - cy) <= 34 * c.size) { selectedCreatureId = c.id; selectedDecorId = null; document.getElementById('nameInput').value = c.nickname || ''; renderInfoGrid(); return; } }
     selectedDecorId = null; selectedCreatureId = null; renderInfoGrid();
   } else if (spawnFood(p.x, p.y, 1)) renderHUD();
 });
-canvas.addEventListener('pointermove', e => {
-  if (!draggingDecorId) return;
-  const p = canvasPos(e), d = state.tanks[state.activeTank].decors.find(item => item.id === draggingDecorId);
-  if (!d) return; d.x = Math.max(0.08, Math.min(0.92, (p.x - dragOffset.x) / canvas.width)); d.y = Math.max(0.22, Math.min(0.93, (p.y - dragOffset.y) / canvas.height));
-});
-window.addEventListener('pointerup', () => { draggingDecorId = null; canvas.classList.remove('dragging'); saveState(); });
-
+canvas.addEventListener('pointermove', e => { if (!draggingDecorId) return; const p = canvasPos(e), d = state.tanks[state.activeTank].decors.find(item => item.id === draggingDecorId); if (!d) return; d.x = Math.max(0.08, Math.min(0.92, (p.x - dragOffset.x) / canvas.width)); d.y = Math.max(0.22, Math.min(0.93, (p.y - dragOffset.y) / canvas.height)); });
+window.addEventListener('pointerup', () => { draggingDecorId = null; canvas.classList.remove('dragging'); saveState(true); });
 document.getElementById('editModeBtn').onclick = e => { editMode = !editMode; e.target.textContent = editMode ? '✋ 배치/이동 모드' : '🍖 먹이 클릭 모드'; e.target.classList.toggle('active', editMode); };
-document.getElementById('rotateBtn').onclick = () => { const d = state.tanks[state.activeTank].decors.find(i => i.id === selectedDecorId); if (!d) return addLog('조형물을 먼저 선택하세요.'); d.angle = (d.angle + 0.25) % (Math.PI * 2); saveState(); };
-document.getElementById('deleteBtn').onclick = () => { const t = state.tanks[state.activeTank]; if (!selectedDecorId) return addLog('삭제할 조형물을 선택하세요.'); t.decors = t.decors.filter(i => i.id !== selectedDecorId); selectedDecorId = null; addLog('조형물 삭제'); renderInfoGrid(); saveState(); };
-document.getElementById('resetSaveBtn').onclick = () => { localStorage.removeItem(STORAGE_KEY); state = createDefaultState(); selectedCreatureId = null; selectedDecorId = null; renderAll(); openPatch(); };
+document.getElementById('rotateBtn').onclick = () => { const d = state.tanks[state.activeTank].decors.find(i => i.id === selectedDecorId); if (!d) return addLog('조형물을 먼저 선택하세요.'); d.angle = (d.angle + 0.25) % (Math.PI * 2); saveState(true); };
+document.getElementById('deleteBtn').onclick = () => { const t = state.tanks[state.activeTank]; if (!selectedDecorId) return addLog('삭제할 조형물을 선택하세요.'); t.decors = t.decors.filter(i => i.id !== selectedDecorId); selectedDecorId = null; addLog('조형물 삭제'); renderInfoGrid(); saveState(true); };
+document.getElementById('resetSaveBtn').onclick = () => { SAVE_KEYS_PRIORITY.forEach(k => localStorage.removeItem(k)); state = createDefaultState(); selectedCreatureId = null; selectedDecorId = null; renderAll(); openPatch(); saveState(true); };
 
 function drawDecor(d) {
   const cx = d.x * canvas.width, cy = d.y * canvas.height;
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(d.angle || 0);
-  if (d.decorType === 'coral') { ['#fb7185', '#f472b6', '#fb923c'].forEach((col, i) => { ctx.strokeStyle = col; ctx.lineWidth = 10; ctx.lineCap = 'round'; const ox = (i - 1) * 26; ctx.beginPath(); ctx.moveTo(ox, d.h * 0.4); ctx.quadraticCurveTo(ox + (i - 1) * 14, -10, ox * 1.15, -d.h * 0.42); ctx.stroke(); }); }
-  else if (d.decorType === 'arch') { ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(0, d.h * 0.25, d.w * 0.36, Math.PI, 0); ctx.stroke(); ctx.fillStyle = '#64748b'; ctx.fillRect(-d.w * 0.42, d.h * 0.1, 20, d.h * 0.35); ctx.fillRect(d.w * 0.32, d.h * 0.1, 20, d.h * 0.35); }
-  else if (d.decorType === 'castle') { ctx.fillStyle = 'rgba(186, 230, 253, 0.35)'; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2; ctx.fillRect(-d.w * 0.38, -d.h * 0.15, d.w * 0.76, d.h * 0.6); ctx.strokeRect(-d.w * 0.38, -d.h * 0.15, d.w * 0.76, d.h * 0.6); ctx.fillStyle = '#38bdf8'; for (const tx of [-0.35, 0, 0.35]) { ctx.beginPath(); ctx.moveTo(d.w * tx - 18, -d.h * 0.15); ctx.lineTo(d.w * tx, -d.h * 0.5); ctx.lineTo(d.w * tx + 18, -d.h * 0.15); ctx.closePath(); ctx.fill(); } }
-  else if (d.decorType === 'moss') { for (const [ox, r] of [[-32, 22], [0, 28], [34, 20]]) { const g = ctx.createRadialGradient(ox - 5, -5, 4, ox, 0, r); g.addColorStop(0, '#4ade80'); g.addColorStop(1, '#14532d'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, 8, r, 0, Math.PI * 2); ctx.fill(); } }
-  else if (d.decorType === 'driftwood') { ctx.strokeStyle = '#7c4a2d'; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-d.w * 0.45, 16); ctx.quadraticCurveTo(0, -24, d.w * 0.45, -12); ctx.moveTo(0, -8); ctx.lineTo(d.w * 0.25, -d.h * 0.42); ctx.stroke(); }
-  else if (d.decorType === 'rock') { const g = ctx.createLinearGradient(0, -d.h * 0.5, 0, d.h * 0.5); g.addColorStop(0, '#64748b'); g.addColorStop(1, '#1e293b'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-d.w * 0.48, d.h * 0.4); ctx.lineTo(-d.w * 0.22, -d.h * 0.45); ctx.lineTo(d.w * 0.28, -d.h * 0.35); ctx.lineTo(d.w * 0.48, d.h * 0.4); ctx.closePath(); ctx.fill(); }
-  else if (d.decorType === 'plant') { const sway = Math.sin(performance.now() * 0.003 + cx) * 7; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 7; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * 10, d.h * 0.45); ctx.quadraticCurveTo(i * 16 + sway, 0, i * 12 + sway * 1.4, -d.h * 0.45); ctx.stroke(); } }
-  else { ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(0, d.h * 0.25, d.w * 0.42, Math.PI, 0); ctx.lineTo(d.w * 0.48, d.h * 0.45); ctx.lineTo(-d.w * 0.48, d.h * 0.45); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#071b2b'; ctx.beginPath(); ctx.arc(0, d.h * 0.32, d.w * 0.2, Math.PI, 0); ctx.fill(); }
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
+  if (d.decorType === 'coral') {
+    ['#fb7185', '#f472b6', '#fb923c', '#fda4af'].forEach((col, i) => {
+      const ox = (i - 1.5) * 24; ctx.strokeStyle = col; ctx.lineWidth = 11; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(ox, d.h * 0.42); ctx.quadraticCurveTo(ox + (i - 1.5) * 14, -12, ox * 1.18, -d.h * 0.42); ctx.stroke();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ox * 1.18, -d.h * 0.42, 7, 0, Math.PI * 2); ctx.fill();
+    });
+  } else if (d.decorType === 'arch') {
+    ctx.fillStyle = '#475569'; ctx.fillRect(-d.w * 0.46, d.h * 0.28, d.w * 0.92, 16);
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 16; ctx.beginPath(); ctx.arc(0, d.h * 0.24, d.w * 0.35, Math.PI, 0); ctx.stroke();
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, d.h * 0.24, d.w * 0.35 - 7, Math.PI, 0); ctx.stroke();
+    for (const px of [-0.38, 0.34]) { ctx.fillStyle = '#64748b'; ctx.fillRect(d.w * px, d.h * 0.02, 22, d.h * 0.35); }
+  } else if (d.decorType === 'castle') {
+    // 유리성 계단 + 본관 + 탑 + 창문 + 깃발
+    ctx.fillStyle = '#334155'; ctx.fillRect(-d.w * 0.48, d.h * 0.34, d.w * 0.96, 16);
+    const g = ctx.createLinearGradient(0, -d.h * 0.35, 0, d.h * 0.35); g.addColorStop(0, 'rgba(224,242,254,0.65)'); g.addColorStop(1, 'rgba(56,189,248,0.28)');
+    ctx.fillStyle = g; ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 2.5;
+    ctx.fillRect(-d.w * 0.36, -d.h * 0.14, d.w * 0.72, d.h * 0.48); ctx.strokeRect(-d.w * 0.36, -d.h * 0.14, d.w * 0.72, d.h * 0.48);
+    for (const tx of [-0.36, 0, 0.36]) {
+      ctx.fillStyle = 'rgba(186,230,253,0.5)'; ctx.fillRect(d.w * tx - 17, -d.h * 0.28, 34, d.h * 0.62); ctx.strokeRect(d.w * tx - 17, -d.h * 0.28, 34, d.h * 0.62);
+      ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.moveTo(d.w * tx - 23, -d.h * 0.28); ctx.lineTo(d.w * tx, -d.h * 0.56); ctx.lineTo(d.w * tx + 23, -d.h * 0.28); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = '#fef08a'; for (const wx of [-24, 0, 24]) { ctx.fillRect(wx - 5, -4, 10, 14); }
+    ctx.fillStyle = '#f43f5e'; ctx.fillRect(0, -d.h * 0.68, 16, 10);
+  } else if (d.decorType === 'moss') {
+    for (const [ox, r] of [[-34, 23], [0, 30], [36, 22]]) { const g = ctx.createRadialGradient(ox - 6, -6, 4, ox, 4, r); g.addColorStop(0, '#86efac'); g.addColorStop(1, '#14532d'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, 10, r, 0, Math.PI * 2); ctx.fill(); }
+  } else if (d.decorType === 'driftwood') {
+    ctx.strokeStyle = '#7c4a2d'; ctx.lineWidth = 17; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-d.w * 0.45, 18); ctx.quadraticCurveTo(0, -24, d.w * 0.45, -12); ctx.moveTo(-6, -6); ctx.lineTo(d.w * 0.26, -d.h * 0.44); ctx.stroke();
+  } else if (d.decorType === 'rock') {
+    const g = ctx.createLinearGradient(0, -d.h * 0.5, 0, d.h * 0.5); g.addColorStop(0, '#94a3b8'); g.addColorStop(1, '#1e293b');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-d.w * 0.48, d.h * 0.42); ctx.lineTo(-d.w * 0.24, -d.h * 0.46); ctx.lineTo(d.w * 0.28, -d.h * 0.36); ctx.lineTo(d.w * 0.48, d.h * 0.42); ctx.closePath(); ctx.fill();
+  } else if (d.decorType === 'plant') {
+    const sway = Math.sin(performance.now() * 0.003 + cx) * 8; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * 11, d.h * 0.45); ctx.quadraticCurveTo(i * 16 + sway, 0, i * 12 + sway * 1.4, -d.h * 0.45); ctx.stroke(); }
+  } else {
+    ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(0, d.h * 0.24, d.w * 0.44, Math.PI, 0); ctx.lineTo(d.w * 0.5, d.h * 0.45); ctx.lineTo(-d.w * 0.5, d.h * 0.45); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#071b2b'; ctx.beginPath(); ctx.arc(0, d.h * 0.34, d.w * 0.21, Math.PI, 0); ctx.fill();
+  }
+  ctx.shadowColor = 'transparent';
   if (d.id === selectedDecorId) { ctx.strokeStyle = '#38bdf8'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.strokeRect(-d.w * 0.52, -d.h * 0.52, d.w * 1.04, d.h * 1.04); }
   ctx.restore();
 }
@@ -1109,7 +975,7 @@ function drawCreature(c, t) {
   ctx.restore();
 }
 
-let lastTime = performance.now();
+let lastTime = performance.now(), lastHudAt = 0;
 function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
   const wallNow = Date.now(), tank = state.tanks[state.activeTank];
@@ -1140,7 +1006,8 @@ function loop(now) {
     }
     drawCreature(c, now);
   });
-  renderHUD(); renderInfoGrid(); renderDeliveries(); requestAnimationFrame(loop);
+  if (now - lastHudAt > 250) { lastHudAt = now; renderHUD(); renderInfoGrid(); renderDeliveries(); saveState(false); }
+  requestAnimationFrame(loop);
 }
 function renderAll() { renderTabs(); renderCatTabs(); renderShop(); renderMarket(); renderInfoGrid(); renderDeliveries(); renderLogs(); renderHUD(); }
 renderAll(); if (!state.seenPatch) openPatch(); requestAnimationFrame(loop);
