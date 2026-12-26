@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>아쿠아 라이프 v2.9 - 멀티 어항 & 번식 시뮬레이터</title>
+  <title>아쿠아 라이프 v3.0 - 랜덤 컬러 &amp; 쉬운 튜토리얼</title>
   <style>
     :root {
       --bg: #07131e;
@@ -324,8 +324,8 @@
   <header>
     <div class="brand">
       <div>
-        <h1>🐠 아쿠아 라이프 v2.9</h1>
-        <small>세이브 승계 복구 · 5분 배송(1클릭 -5초) · 건축물 디테일 · 분당 200원 샌드백</small>
+        <h1>🐠 아쿠아 라이프 v3.0</h1>
+        <small>랜덤 물고기 컬러 · 쉬운 튜토리얼 · 완만 체력 감소 · 5분 배송(1클릭 -5초)</small>
       </div>
     </div>
     <div class="hud">
@@ -334,11 +334,11 @@
       <div class="pill" id="tourEl">🎟️ 관광권 1/3</div>
       <div class="pill" id="breedInfoEl">🧬 번식 대기</div>
       <div class="pill" id="nameChargeEl">🏷️ 이름 3/3</div>
+      <button id="tutorialBtn">📘 튜토리얼</button>
       <button id="dexBtn">📖 도감</button>
-      <button id="patchBtn">업데이트 내역</button>
       <button id="feedBtn" class="primary">🍖 먹이주기 (3알)</button>
-      <button id="filterToggleBtn" class="active">💧 여과기 ON</button>
-      <button id="ledToggleBtn" class="active">💡 LED 조명 ON</button>
+      <button id="filterToggleBtn" class="active">💧 물갈이·여과 ON</button>
+      <button id="ledToggleBtn" class="active">💡 조명 ON</button>
       <button id="editModeBtn" class="active">✋ 배치/이동 모드</button>
       <button id="rotateBtn">↻ 회전</button>
       <button id="deleteBtn">🗑 삭제</button>
@@ -353,61 +353,61 @@
 
       <div class="status-dashboard">
         <div class="status-top">
-          <strong>📊 어항 정보 · 디테일 수질 &amp; 산소 모니터</strong>
+          <strong>📊 어항 상태 (어려운 말 없이 한눈에)</strong>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button id="waterChangeBtn">🔄 환수 (💰25)</button>
-            <button id="airStoneBtn">🫧 기포기 ON</button>
-            <button id="buyFilterBtn">⚙️ 여과기 LvUP (💰120)</button>
-            <button id="buyLedBtn">🌈 LED LvUP (💰100)</button>
+            <button id="waterChangeBtn">🔄 물갈이 (💰25)</button>
+            <button id="airStoneBtn">🫧 공기방울 ON</button>
+            <button id="buyFilterBtn">⚙️ 여과기 강화 (💰120)</button>
+            <button id="buyLedBtn">🌈 조명 강화 (💰100)</button>
           </div>
         </div>
         <div class="meter-grid">
           <div class="meter-box">
-            <div class="meter-head"><span>💧 수질</span><span id="waterValEl">100%</span></div>
+            <div class="meter-head"><span>💧 물 깨끗함</span><span id="waterValEl">100%</span></div>
             <div class="bar"><i id="waterBarEl" style="width:100%; background:#34d399;"></i></div>
           </div>
           <div class="meter-box">
-            <div class="meter-head"><span>🫧 용존산소(과밀 질사)</span><span id="oxyValEl">100%</span></div>
+            <div class="meter-head"><span>🫧 숨 쉴 공기</span><span id="oxyValEl">100%</span></div>
             <div class="bar"><i id="oxyBarEl" style="width:100%; background:#38bdf8;"></i></div>
           </div>
           <div class="meter-box">
-            <div class="meter-head"><span>💢 평균 스트레스</span><span id="stressValEl">0%</span></div>
+            <div class="meter-head"><span>💢 스트레스</span><span id="stressValEl">0%</span></div>
             <div class="bar"><i id="stressBarEl" style="width:0%; background:#fbbf24;"></i></div>
           </div>
         </div>
         <div class="chem-strip">
-          <div class="chem-chip">암모니아: <b id="ammoEl">0.00 ppm</b></div>
-          <div class="chem-chip">수온: <b id="tempEl">25.0°C</b></div>
-          <div class="chem-chip">pH: <b id="phEl">7.0</b></div>
+          <div class="chem-chip">찌꺼기·냄새: <b id="ammoEl">낮음</b></div>
+          <div class="chem-chip">물 온도: <b id="tempEl">25.0°C</b></div>
+          <div class="chem-chip">물 느낌: <b id="phEl">편안함</b></div>
         </div>
         <div class="info-grid">
-          <div class="info-box"><strong>수용/개체</strong><span id="infoTankSummary">-</span></div>
-          <div class="info-box"><strong>장비 상태</strong><span id="infoEquipSummary">-</span></div>
-          <div class="info-box"><strong>선택 대상</strong><span id="infoSelected">-</span></div>
-          <div class="info-box"><strong>번식·위험</strong><span id="infoRiskSummary">-</span></div>
+          <div class="info-box"><strong>마리 수</strong><span id="infoTankSummary">-</span></div>
+          <div class="info-box"><strong>장비</strong><span id="infoEquipSummary">-</span></div>
+          <div class="info-box"><strong>선택한 친구</strong><span id="infoSelected">-</span></div>
+          <div class="info-box"><strong>지금 상태</strong><span id="infoRiskSummary">-</span></div>
         </div>
       </div>
 
-      <div class="compat-banner" id="compatBanner">✅ 수질·산소·합사 상태 양호</div>
+      <div class="compat-banner" id="compatBanner">✅ 물 상태 좋고 친구들 사이도 편해요</div>
       <div class="toolbar">
-        <span>💡 배송은 기본 5분 · ⚡ -5초 버튼으로 5초씩 단축 · 세이브는 버전이 바뀌어도 자동 승계</span>
+        <span>💡 같은 물고기라도 색 조합이 랜덤으로 달라져요 · 마리가 너무 많으면 공기가 모자라니 공기방울을 켜두세요</span>
       </div>
     </div>
 
     <div class="side">
       <div class="card">
-        <h2>🥊 샌드백 훈련소 (1클릭 = +2원, 분당 최대 200원)</h2>
+        <h2>🥊 샌드백 (1클릭 = +2원, 분당 최대 200원)</h2>
         <div class="sandbag-box">
           <div>
             <strong id="sandbagHitsEl">총 타격: 0회</strong><br>
             <span style="font-size:12px; color:var(--muted);" id="sandbagCapEl">이번 분: 0 / 200원</span>
           </div>
-          <div class="sandbag" id="sandbagBtn" title="클릭해서 +2원 (분당 최대 200원)">🥊</div>
+          <div class="sandbag" id="sandbagBtn" title="클릭해서 +2원">🥊</div>
         </div>
       </div>
 
       <div class="card">
-        <h2>🎟️ 어항 관광 (10분 1회 충전 · 평가형 보상)</h2>
+        <h2>🎟️ 어항 관광 (10분 1회 · 구경 보상)</h2>
         <div class="tour-row">
           <button class="primary" id="tourBtn">관광권 사용</button>
           <span style="font-size:12px; color:var(--muted);" id="tourEstimateEl">예상: +0원</span>
@@ -424,7 +424,7 @@
       </div>
 
       <div class="card">
-        <h2>🌾 먹이 구매 (유한 재고)</h2>
+        <h2>🌾 먹이 구매 (산 만큼만)</h2>
         <div class="food-row">
           <button class="primary" id="buyFoodBtn">사료 12알 구매 (💰 30)</button>
           <span style="font-size:12px; color:var(--muted);" id="foodStockText">남은 재고: 15</span>
@@ -432,7 +432,7 @@
       </div>
 
       <div class="card">
-        <h2>🏷️ 생물 이름 짓기 (5분 3회)</h2>
+        <h2>🏷️ 이름 짓기 (5분 3회)</h2>
         <div class="name-row">
           <input id="nameInput" placeholder="새 이름 입력" maxlength="14" />
           <button class="primary" id="renameBtn">이름 주기</button>
@@ -440,12 +440,12 @@
       </div>
 
       <div class="card">
-        <h2>🚚 택배 배송함 (기본 5분 · 1클릭 -5초)</h2>
+        <h2>🚚 택배 배송함 (5분 · 1클릭 -5초)</h2>
         <div id="deliveryList"></div>
       </div>
 
       <div class="card">
-        <h2>⚖️ NPC 장터 (로컬 입찰)</h2>
+        <h2>⚖️ 장터 (싸게 나온 친구들)</h2>
         <div id="marketList"></div>
       </div>
 
@@ -458,55 +458,59 @@
       </div>
 
       <div class="card">
-        <h2>📜 번식 · 관광 · 수질 로그</h2>
+        <h2>📜 알림 기록</h2>
         <div class="log" id="logEl"></div>
       </div>
     </div>
   </div>
 
+  <!-- 도감 모달 -->
   <div class="modal-backdrop" id="dexModal">
     <div class="modal">
-      <h2>📖 수중생물 &amp; 조형물 도감</h2>
+      <h2>📖 친구 도감</h2>
       <div id="dexSummary" style="font-size:12px; color:var(--muted);"></div>
       <div class="dex-grid" id="dexGrid"></div>
       <div class="modal-footer">
-        <span>어항에 등장하거나 번식하면 자동 등록</span>
+        <span>어항에 들어오거나 태어나면 자동 기록</span>
         <button class="primary" id="closeDexBtn">닫기</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="patchModal">
+  <!-- 쉬운 튜토리얼 모달 -->
+  <div class="modal-backdrop" id="tutorialModal">
     <div class="modal">
-      <h2>✨ 아쿠아 라이프 v2.9 패치</h2>
+      <h2>📘 처음 하는 사람을 위한 30초 튜토리얼</h2>
       <ul>
-        <li><b>물고기 초기화 버그 수정:</b> 구버전 세이브 자동 승계 및 주기적 자동 저장</li>
-        <li><b>5분 배송 복구:</b> 주문 시 5분 타이머, 버튼 1클릭당 <b>-5초</b> 단축</li>
-        <li><b>건축물 디테일 강화:</b> 유리성·아치교·산호·은신처 입체 렌더링</li>
+        <li><b>돈 벌기:</b> 옆에 <b>샌드백</b>을 클릭하면 1번에 2원(1분에 최대 200원), <b>관광권</b>을 쓰면 어항이 예쁠수록 돈을 더 줘요.</li>
+        <li><b>랜덤 색상:</b> 같은 종이라도 입양할 때마다 <b>몸·꼬리 색이 랜덤</b>으로 바뀌어요.</li>
+        <li><b>너무 많아서 숨 막힘:</b> 한 어항에 8마리를 넘기면 <b>숨 쉴 공기</b>가 줄어들어요. 바로 안 죽고 경고가 뜨니 <b>공기방울 ON</b>이나 <b>물갈이</b>로 살려주세요.</li>
+        <li><b>배송:</b> 기본 5분이고, 배송함에서 <b>⚡ -5초</b>를 누를 때마다 5초씩 빨라져요.</li>
       </ul>
       <div class="modal-footer">
         <div>쿠폰: <span class="code-chip" id="modalCode" title="클릭해서 바로 적용">no auto</span></div>
-        <button class="primary" id="closeModalBtn">닫기</button>
+        <button class="primary" id="closeTutorialBtn">알겠어요!</button>
       </div>
     </div>
   </div>
 
 <script>
 const SAVE_KEYS_PRIORITY = [
+  'aqua_life_v30_save',
   'aqua_life_v29_save',
   'aqua_life_v28_save',
   'aqua_life_v27_save',
   'aqua_life_v26_reset_save',
   'aqua_life_v25_save'
 ];
-const STORAGE_KEY = 'aqua_life_v29_save';
+const STORAGE_KEY = 'aqua_life_v30_save';
 const COUPON_CODE = 'dyzonzal';
 const TOUR_COUPON_CODE = 'no auto';
-const DELIVERY_DURATION_MS = 5 * 60 * 1000; // 5분
-const DELIVERY_STEP_MS = 5000; // 1클릭당 -5초
+const DELIVERY_DURATION_MS = 5 * 60 * 1000;
+const DELIVERY_STEP_MS = 5000;
 const BREED_INTERVAL_MS = 25000;
-const PREDATION_INTERVAL_MS = 9000;
-const ECO_TICK_MS = 2000;
+const PREDATION_INTERVAL_MS = 12000;
+const ECO_TICK_MS = 3000; // 완만한 상태 체크
 const TOUR_REFILL_MS = 10 * 60 * 1000;
 const TOUR_MAX_TICKETS = 3;
 const SANDBAG_PER_CLICK = 2;
@@ -517,28 +521,41 @@ const FOOD_PACK_PRICE = 30;
 const FOOD_PACK_AMOUNT = 12;
 const TANK_MAX_CAPACITY = 8;
 
+const COLOR_VARIANTS = [
+  ['#22d3ee', '#ef4444'],
+  ['#fb923c', '#a855f7'],
+  ['#4ade80', '#0284c7'],
+  ['#facc15', '#ec4899'],
+  ['#f472b6', '#6366f1'],
+  ['#38bdf8', '#f59e0b'],
+  ['#c084fc', '#14b8a6'],
+  ['#fb7185', '#fde047'],
+  ['#e2e8f0', '#0ea5e9'],
+  ['#a3e635', '#f97316']
+];
+
 const CATEGORIES = [
   { id: 'all', label: '전체' },
   { id: 'fish', label: '물고기' },
   { id: 'special', label: '특수·새우' },
-  { id: 'decor', label: '예쁜 조형물' }
+  { id: 'decor', label: '건축·조형물' }
 ];
 
 const CATALOG = [
-  { id: 'neon', name: '네온테트라', cat: 'fish', kind: 'fish', group: 'small_fish', eats: [], price: 45, rarity: 1.0, palette: ['#22d3ee', '#ef4444'], size: 1.0, breedable: true, warnText: '대형어·거북·복어 주의' },
-  { id: 'guppy', name: '팬시 구피', cat: 'fish', kind: 'fish', group: 'small_fish', eats: [], price: 65, rarity: 1.15, palette: ['#fb923c', '#a855f7'], size: 1.1, breedable: true, warnText: '베타·거북·복어 주의' },
-  { id: 'danio', name: '제브라 다니오', cat: 'fish', kind: 'fish', group: 'small_fish', eats: [], price: 75, rarity: 1.2, palette: ['#e2e8f0', '#0f172a'], size: 1.05, breedable: true, warnText: '활발한 군영어·치어 주의' },
-  { id: 'otto', name: '오토싱클러스', cat: 'fish', kind: 'fish', group: 'small_fish', eats: [], price: 85, rarity: 1.25, palette: ['#a3e635', '#3f6212'], size: 0.9, breedable: true, warnText: '온순한 이끼 청소어' },
-  { id: 'cory', name: '코리도라스', cat: 'fish', kind: 'fish', group: 'bottom_fish', eats: [], price: 110, rarity: 1.35, palette: ['#cbd5e1', '#64748b'], size: 1.05, breedable: true, warnText: '바닥 생활·거북 주의' },
-  { id: 'betta', name: '하프문 베타', cat: 'fish', kind: 'fish', group: 'large_fish', eats: ['shrimp'], price: 140, rarity: 1.5, palette: ['#3b82f6', '#ec4899'], size: 1.35, breedable: true, warnText: '새우 포식·구피 공격 주의' },
-  { id: 'angel', name: '엔젤피쉬', cat: 'fish', kind: 'fish', group: 'large_fish', eats: ['shrimp'], price: 180, rarity: 1.65, palette: ['#f8fafc', '#475569'], size: 1.45, breedable: true, warnText: '새우·초소형어 주의' },
-  { id: 'puffer', name: '드워프 복어', cat: 'fish', kind: 'fish', group: 'puffer', eats: ['snail', 'shrimp'], price: 210, rarity: 1.8, palette: ['#facc15', '#334155'], size: 1.0, breedable: false, warnText: '⚠️ 지느러미·새우·달팽이 공격' },
-  { id: 'discus', name: '블루 디스커스', cat: 'fish', kind: 'fish', group: 'large_fish', eats: [], price: 260, rarity: 2.1, palette: ['#06b6d4', '#1d4ed8'], size: 1.55, breedable: true, warnText: '거북과 합사 불가' },
-  { id: 'cherry', name: '체리새우', cat: 'special', kind: 'shrimp', group: 'shrimp', eats: [], price: 40, rarity: 1.05, palette: ['#ef4444', '#991b1b'], size: 0.85, breedable: true, warnText: '포식어·거북·복어에 잡힘' },
-  { id: 'snail', name: '네리타 달팽이', cat: 'special', kind: 'snail', group: 'snail', eats: [], price: 55, rarity: 1.1, palette: ['#f59e0b', '#451a03'], size: 0.95, breedable: true, warnText: '거북·복어 공격 주의' },
-  { id: 'jelly', name: '문 젤리 해파리', cat: 'special', kind: 'jelly', group: 'jelly', eats: [], price: 195, rarity: 1.9, palette: ['#a5f3fc', '#818cf8'], size: 1.25, breedable: false, warnText: '거북·복어와 합사 주의' },
-  { id: 'axolotl', name: '우파루파', cat: 'special', kind: 'axolotl', group: 'axolotl', eats: ['small_fish', 'shrimp'], price: 240, rarity: 2.05, palette: ['#fbcfe8', '#e11d48'], size: 1.4, breedable: true, warnText: '소형어 포식 / 거북 합사 불가' },
-  { id: 'turtle', name: '반수생 거북이', cat: 'special', kind: 'turtle', group: 'turtle', eats: ['small_fish', 'bottom_fish', 'large_fish', 'shrimp', 'snail', 'axolotl', 'jelly'], price: 320, rarity: 2.3, palette: ['#16a34a', '#78350f'], size: 1.65, breedable: true, warnText: '⚠️ 단독 권장! 대부분 생물 포식' },
+  { id: 'neon', name: '네온테트라', cat: 'fish', kind: 'fish', group: 'small_fish', eats: [], price: 45, rarity: 1.0, size: 1.0, breedable: true, warnText: '큰 친구 조심' },
+  { id: 'guppy', name: '팬시 구피', cat: 'fish', kind: 'fish', group: 'small_fish', eats: [], price: 65, rarity: 1.15, size: 1.1, breedable: true, warnText: '큰 친구 조심' },
+  { id: 'danio', name: '제브라 다니오', cat: 'fish', kind: 'fish', group: 'small_fish', eats: [], price: 75, rarity: 1.2, size: 1.05, breedable: true, warnText: '활발한 친구' },
+  { id: 'otto', name: '오토싱클러스', cat: 'fish', kind: 'fish', group: 'small_fish', eats: [], price: 85, rarity: 1.25, size: 0.9, breedable: true, warnText: '순한 청소 친구' },
+  { id: 'cory', name: '코리도라스', cat: 'fish', kind: 'fish', group: 'bottom_fish', eats: [], price: 110, rarity: 1.35, size: 1.05, breedable: true, warnText: '바닥 산책 친구' },
+  { id: 'betta', name: '하프문 베타', cat: 'fish', kind: 'fish', group: 'large_fish', eats: ['shrimp'], price: 140, rarity: 1.5, size: 1.35, breedable: true, warnText: '새우 주의' },
+  { id: 'angel', name: '엔젤피쉬', cat: 'fish', kind: 'fish', group: 'large_fish', eats: ['shrimp'], price: 180, rarity: 1.65, size: 1.45, breedable: true, warnText: '새우 주의' },
+  { id: 'puffer', name: '드워프 복어', cat: 'fish', kind: 'fish', group: 'puffer', eats: ['snail', 'shrimp'], price: 210, rarity: 1.8, size: 1.0, breedable: false, warnText: '⚠️ 새우·달팽이 주의' },
+  { id: 'discus', name: '블루 디스커스', cat: 'fish', kind: 'fish', group: 'large_fish', eats: [], price: 260, rarity: 2.1, size: 1.55, breedable: true, warnText: '거북과 따로 추천' },
+  { id: 'cherry', name: '체리새우', cat: 'special', kind: 'shrimp', group: 'shrimp', eats: [], price: 40, rarity: 1.05, size: 0.85, breedable: true, warnText: '큰 친구 조심' },
+  { id: 'snail', name: '네리타 달팽이', cat: 'special', kind: 'snail', group: 'snail', eats: [], price: 55, rarity: 1.1, size: 0.95, breedable: true, warnText: '복어·거북 조심' },
+  { id: 'jelly', name: '문 젤리 해파리', cat: 'special', kind: 'jelly', group: 'jelly', eats: [], price: 195, rarity: 1.9, size: 1.25, breedable: false, warnText: '따로 두면 예쁨' },
+  { id: 'axolotl', name: '우파루파', cat: 'special', kind: 'axolotl', group: 'axolotl', eats: ['small_fish', 'shrimp'], price: 240, rarity: 2.05, size: 1.4, breedable: true, warnText: '거북과 따로 추천' },
+  { id: 'turtle', name: '반수생 거북이', cat: 'special', kind: 'turtle', group: 'turtle', eats: ['small_fish', 'bottom_fish', 'large_fish', 'shrimp', 'snail', 'axolotl', 'jelly'], price: 320, rarity: 2.3, size: 1.65, breedable: true, warnText: '⚠️ 혼자 키우기 추천' },
   { id: 'coral', name: '산호 군락', cat: 'decor', kind: 'decor', decorType: 'coral', price: 95, rarity: 1.2, w: 160, h: 120 },
   { id: 'arch', name: '수중 아치교', cat: 'decor', kind: 'decor', decorType: 'arch', price: 135, rarity: 1.35, w: 205, h: 118 },
   { id: 'castle', name: '아쿠아 유리성', cat: 'decor', kind: 'decor', decorType: 'castle', price: 185, rarity: 1.55, w: 190, h: 168 },
@@ -549,12 +566,15 @@ const CATALOG = [
   { id: 'cave', name: '도자기 은신처', cat: 'decor', kind: 'decor', decorType: 'cave', price: 110, rarity: 1.25, w: 150, h: 90 }
 ];
 
-function getStageLabel(growth) { return growth < 0.6 ? '치어' : growth < 1.0 ? '유어' : '성어'; }
+function pickRandomPalette() {
+  return COLOR_VARIANTS[Math.floor(Math.random() * COLOR_VARIANTS.length)].slice();
+}
+function getStageLabel(growth) { return growth < 0.6 ? '아기' : growth < 1.0 ? '자라는 중' : '다 큼'; }
 function makeCreature(catalogId, x = 0.5, y = 0.5, growth = 1.0) {
   const spec = CATALOG.find(c => c.id === catalogId) || CATALOG[0];
   return {
     id: Math.random().toString(36).slice(2, 9), catalogId: spec.id, name: spec.name, nickname: '', kind: spec.kind,
-    group: spec.group || 'small_fish', eats: spec.eats || [], palette: spec.palette, baseSize: spec.size, growth,
+    group: spec.group || 'small_fish', eats: spec.eats || [], palette: pickRandomPalette(), baseSize: spec.size, growth,
     size: spec.size * (0.55 + 0.45 * Math.min(1, growth)), breedable: !!spec.breedable, x, y,
     vx: (Math.random() < 0.5 ? -1 : 1) * (0.04 + Math.random() * 0.05), vy: (Math.random() - 0.5) * 0.02,
     phase: Math.random() * Math.PI * 2, stress: 0, hp: 100
@@ -580,10 +600,10 @@ function createDefaultState() {
     coins: 300, foodStock: 15, sandbagHits: 0, sandbagWindowStart: now, sandbagMinuteEarned: 0,
     tourTicket: 1, tourNextAt: now + TOUR_REFILL_MS, tourCouponUsed: false,
     unlockedIds: ['neon', 'cory', 'cherry', 'betta', 'castle', 'plant', 'moss', 'cave'],
-    activeTank: 0, activeCat: 'all', seenPatch: false, couponUsed: false,
+    activeTank: 0, activeCat: 'all', seenTutorial: false, couponUsed: false,
     lastPredationAt: now, lastEcoAt: now, namingCharges: NAME_MAX_CHARGES, namingRefillAt: now + NAME_REFILL_MS,
-    marketSeedAt: now, marketItems: [{ id: 'm1', catalogId: 'cory', name: '코리도라스(입찰)', price: 78 }, { id: 'm2', catalogId: 'jelly', name: '문 젤리 해파리(입찰)', price: 145 }],
-    tanks: [t1, t2], deliveries: [], logs: ['v2.9 시작! 기존 세이브 승계 복구 · 5분 배송(-5초/클릭) · 건축물 디테일 강화.']
+    marketSeedAt: now, marketItems: [{ id: 'm1', catalogId: 'cory', name: '코리도라스(특가)', price: 78 }, { id: 'm2', catalogId: 'jelly', name: '문 젤리 해파리(특가)', price: 145 }],
+    tanks: [t1, t2], deliveries: [], logs: ['v3.0 시작! 친구들 색이 랜덤으로 달라지고 튜토리얼이 추가됐어요.']
   };
 }
 
@@ -609,7 +629,8 @@ function loadState() {
         creatures: (t.creatures || []).map(c => {
           const spec = CATALOG.find(x => x.id === c.catalogId) || CATALOG[0];
           const growth = typeof c.growth === 'number' ? c.growth : 1.0;
-          return { ...makeCreature(spec.id, c.x, c.y, growth), ...c, growth, baseSize: spec.size, size: spec.size * (0.55 + 0.45 * Math.min(1, growth)), group: spec.group, eats: spec.eats, hp: typeof c.hp === 'number' ? c.hp : 100 };
+          const palette = Array.isArray(c.palette) && c.palette.length === 2 ? c.palette : pickRandomPalette();
+          return { ...makeCreature(spec.id, c.x, c.y, growth), ...c, palette, growth, baseSize: spec.size, size: spec.size * (0.55 + 0.45 * Math.min(1, growth)), group: spec.group, eats: spec.eats, hp: typeof c.hp === 'number' ? Math.max(40, c.hp) : 100 };
         }),
         decors: t.decors || []
       }));
@@ -654,7 +675,7 @@ function evaluateTourReward(tank) {
     return acc + (spec?.rarity || 1.0) * 18 * stageMult;
   }, 0);
   const avgStress = creatures.length ? creatures.reduce((s, c) => s + (c.stress || 0), 0) / creatures.length : 0;
-  const qualityIndex = Math.max(0.35, (((tank.waterQuality ?? 100) / 100) * 35 + ((tank.oxygen ?? 100) / 100) * 25 + (tank.filterLevel || 1) * 10 + (tank.ledLevel || 1) * 8 + (tank.decors?.length || 0) * 6 - avgStress * 0.45) / 95);
+  const qualityIndex = Math.max(0.4, (((tank.waterQuality ?? 100) / 100) * 35 + ((tank.oxygen ?? 100) / 100) * 25 + (tank.filterLevel || 1) * 10 + (tank.ledLevel || 1) * 8 + (tank.decors?.length || 0) * 6 - avgStress * 0.4) / 95);
   return { reward: Math.max(15, Math.round((25 + uniqueSpecies * 16 + raritySum) * qualityIndex)), uniqueSpecies, qualityPct: Math.round(qualityIndex * 100) };
 }
 function updateTourTicket(now) {
@@ -669,32 +690,34 @@ function refreshMarketIfNeeded(now) {
   if (now - (state.marketSeedAt || 0) < 30000) return;
   state.marketSeedAt = now; const pool = CATALOG.filter(x => x.kind !== 'decor');
   const pick = () => pool[Math.floor(Math.random() * pool.length)]; const a = pick(), b = pick();
-  state.marketItems = [{ id: 'm_' + now + '_1', catalogId: a.id, name: `${a.name} (입찰)`, price: Math.max(25, Math.round(a.price * 0.8)) }, { id: 'm_' + now + '_2', catalogId: b.id, name: `${b.name} (입찰)`, price: Math.max(25, Math.round(b.price * 0.88)) }];
+  state.marketItems = [{ id: 'm_' + now + '_1', catalogId: a.id, name: `${a.name}(특가)`, price: Math.max(25, Math.round(a.price * 0.8)) }, { id: 'm_' + now + '_2', catalogId: b.id, name: `${b.name}(특가)`, price: Math.max(25, Math.round(b.price * 0.88)) }];
   renderMarket();
 }
 function buyFoodPack() {
-  if (state.coins < FOOD_PACK_PRICE) return addLog('코인이 부족해 사료를 살 수 없습니다.');
+  if (state.coins < FOOD_PACK_PRICE) return addLog('코인이 부족해요.');
   state.coins -= FOOD_PACK_PRICE; state.foodStock = (state.foodStock || 0) + FOOD_PACK_AMOUNT;
-  addLog(`🌾 사료 ${FOOD_PACK_AMOUNT}알 구매 (잔여: ${state.foodStock})`); renderHUD(); saveState(true);
+  addLog(`🌾 사료 ${FOOD_PACK_AMOUNT}알 구매 (남음: ${state.foodStock})`); renderHUD(); saveState(true);
 }
 function spawnFood(x, y, count = 1) {
   const avail = Math.max(0, state.foodStock || 0);
-  if (avail <= 0) { addLog('사료 재고가 0입니다! 산 만큼만 급여할 수 있어요.'); return false; }
+  if (avail <= 0) { addLog('사료가 다 떨어졌어요! 상점에서 사주세요.'); return false; }
   const actual = Math.min(count, avail);
   for (let i = 0; i < actual; i++) foods.push({ x: x ?? canvas.width * (0.2 + Math.random() * 0.6), y: y ?? 24, vy: 38 + Math.random() * 20 });
   state.foodStock -= actual; renderHUD(); saveState(true); return true;
 }
 function getTankConflicts(tank) {
   const conflicts = [], creatures = tank.creatures || [];
-  if (creatures.length > TANK_MAX_CAPACITY) conflicts.push(`과밀(${creatures.length}/${TANK_MAX_CAPACITY}) 질사 위험`);
+  if (creatures.length > TANK_MAX_CAPACITY) conflicts.push(`너무 많음(${creatures.length}/${TANK_MAX_CAPACITY}) 공기 부족`);
   for (const pred of creatures) {
     if (!pred.eats || !pred.eats.length) continue;
     const preyList = creatures.filter(prey => prey.id !== pred.id && pred.eats.includes(prey.group));
-    if (preyList.length) conflicts.push(`${pred.nickname || pred.name} → ${preyList[0].nickname || preyList[0].name} 포식`);
+    if (preyList.length) conflicts.push(`${pred.nickname || pred.name}이(가) ${preyList[0].nickname || preyList[0].name} 노림`);
   }
-  if (creatures.some(c => c.group === 'turtle') && creatures.some(c => c.group === 'axolotl')) conflicts.push('거북이+우파루파 합사 불가');
+  if (creatures.some(c => c.group === 'turtle') && creatures.some(c => c.group === 'axolotl')) conflicts.push('거북이·우파루파 따로 추천');
   return [...new Set(conflicts)];
 }
+
+// 물이 나빠져도 바로 안 죽고 천천히 체력만 깎이는 완만 시스템
 function processEcosystem(now) {
   if (now - (state.lastEcoAt || 0) < ECO_TICK_MS) return;
   state.lastEcoAt = now; let changed = false;
@@ -702,28 +725,39 @@ function processEcosystem(now) {
     const count = tank.creatures.length, excess = Math.max(0, count - TANK_MAX_CAPACITY);
     const targetTemp = tank.ledOn ? 24.8 + (tank.ledLevel - 1) * 0.7 : 21.5;
     tank.temp = Number(((tank.temp ?? 25) + (targetTemp - (tank.temp ?? 25)) * 0.15).toFixed(1));
-    const wasteLoad = wasteParticles * 0.02 + count * 0.015;
-    if (tank.filterOn) { tank.ammonia = Math.max(0, Number(((tank.ammonia ?? 0) + wasteLoad - 0.06 * tank.filterLevel).toFixed(2))); tank.waterQuality = Math.min(100, (tank.waterQuality ?? 100) + 0.9 * tank.filterLevel - tank.ammonia * 2.2); }
-    else { tank.ammonia = Math.min(5.0, Number(((tank.ammonia ?? 0) + 0.18 + wasteLoad).toFixed(2))); tank.waterQuality = Math.max(0, (tank.waterQuality ?? 100) - (4.2 + count * 0.4)); }
-    wasteParticles = Math.max(0, wasteParticles - (tank.filterOn ? 2 : 0)); tank.ph = Number((7.2 - tank.ammonia * 0.25).toFixed(1));
-    tank.oxygen = Math.max(0, Math.min(100, (tank.oxygen ?? 100) + (tank.airOn ? 5.5 : 0) + (tank.filterOn ? 2.5 : 0) - (count * 1.15 + (excess > 0 ? excess * 3.8 : 0))));
-    const suffocating = tank.oxygen < 25, toxicWater = tank.waterQuality < 35 || tank.ammonia >= 1.2;
+    const wasteLoad = wasteParticles * 0.015 + count * 0.01;
+    if (tank.filterOn) {
+      tank.ammonia = Math.max(0, Number(((tank.ammonia ?? 0) + wasteLoad - 0.08 * tank.filterLevel).toFixed(2)));
+      tank.waterQuality = Math.min(100, (tank.waterQuality ?? 100) + 1.4 * tank.filterLevel - tank.ammonia * 1.5);
+    } else {
+      tank.ammonia = Math.min(5.0, Number(((tank.ammonia ?? 0) + 0.08 + wasteLoad).toFixed(2)));
+      tank.waterQuality = Math.max(0, (tank.waterQuality ?? 100) - (1.8 + count * 0.2));
+    }
+    wasteParticles = Math.max(0, wasteParticles - (tank.filterOn ? 3 : 1));
+    tank.ph = Number((7.2 - tank.ammonia * 0.15).toFixed(1));
+    tank.oxygen = Math.max(0, Math.min(100, (tank.oxygen ?? 100) + (tank.airOn ? 7.5 : 0) + (tank.filterOn ? 3.5 : 0) - (count * 0.75 + (excess > 0 ? excess * 2.2 : 0))));
+    const lowAir = tank.oxygen < 20, dirtyWater = tank.waterQuality < 25;
     for (let i = tank.creatures.length - 1; i >= 0; i--) {
       const c = tank.creatures[i];
-      c.stress = Math.max(0, Math.min(100, (c.stress || 0) - 1.2 + (!tank.filterOn ? 5.5 : 0) + (!tank.ledOn ? 3.0 : 0) + (toxicWater ? 6.0 : 0) + (suffocating ? 10.0 : 0)));
-      if (suffocating || toxicWater || c.stress >= 85) c.hp = (c.hp ?? 100) - (suffocating ? 24 : 13);
-      else {
-        c.hp = Math.min(100, (c.hp ?? 100) + 3);
+      c.stress = Math.max(0, Math.min(100, (c.stress || 0) - 2.5 + (!tank.filterOn ? 2.5 : 0) + (dirtyWater ? 3.0 : 0) + (lowAir ? 4.5 : 0)));
+      if (lowAir || dirtyWater) {
+        c.hp = (c.hp ?? 100) - (lowAir ? 6 : 4);
+      } else {
+        c.hp = Math.min(100, (c.hp ?? 100) + 5);
         if ((c.growth ?? 1) < 1) {
-          const prev = getStageLabel(c.growth); c.growth = Math.min(1, c.growth + 0.035); c.size = (c.baseSize || 1) * (0.55 + 0.45 * c.growth);
-          if (prev !== getStageLabel(c.growth)) addLog(`🌱 ${c.nickname || c.name}이(가) ${getStageLabel(c.growth)}로 성장!`);
+          const prev = getStageLabel(c.growth); c.growth = Math.min(1, c.growth + 0.045); c.size = (c.baseSize || 1) * (0.55 + 0.45 * c.growth);
+          if (prev !== getStageLabel(c.growth)) addLog(`🌱 ${c.nickname || c.name}이(가) ${getStageLabel(c.growth)} 단계가 됐어요!`);
         }
       }
-      if (c.hp <= 0) { addLog(`💀 ${tank.name}: ${suffocating ? '과밀 질사' : '수질 악화'}로 ${c.nickname || c.name} 폐사!`); tank.creatures.splice(i, 1); changed = true; }
+      if (c.hp <= 0) {
+        addLog(`😢 ${tank.name}에서 ${c.nickname || c.name}이(가) 너무 오래 힘들어서 떠났어요.`);
+        tank.creatures.splice(i, 1); changed = true;
+      }
     }
   }
   if (changed) { renderTabs(); renderInfoGrid(); saveState(true); }
 }
+
 function renderInfoGrid() {
   const tank = state.tanks[state.activeTank], conflicts = getTankConflicts(tank);
   const avgStress = tank.creatures.length ? Math.round(tank.creatures.reduce((s, c) => s + (c.stress || 0), 0) / tank.creatures.length) : 0;
@@ -731,19 +765,23 @@ function renderInfoGrid() {
   document.getElementById('waterValEl').textContent = `${wq}%`; document.getElementById('waterBarEl').style.width = `${wq}%`; document.getElementById('waterBarEl').style.background = wq > 60 ? '#34d399' : wq > 30 ? '#fbbf24' : '#f87171';
   document.getElementById('oxyValEl').textContent = `${oxy}%`; document.getElementById('oxyBarEl').style.width = `${oxy}%`; document.getElementById('oxyBarEl').style.background = oxy > 55 ? '#38bdf8' : oxy > 25 ? '#fbbf24' : '#f87171';
   document.getElementById('stressValEl').textContent = `${avgStress}%`; document.getElementById('stressBarEl').style.width = `${avgStress}%`; document.getElementById('stressBarEl').style.background = avgStress < 35 ? '#34d399' : avgStress < 70 ? '#fbbf24' : '#f87171';
-  document.getElementById('ammoEl').textContent = `${(tank.ammonia ?? 0).toFixed(2)} ppm`; document.getElementById('tempEl').textContent = `${(tank.temp ?? 25).toFixed(1)}°C`; document.getElementById('phEl').textContent = `${(tank.ph ?? 7).toFixed(1)}`;
+  const ammo = tank.ammonia ?? 0;
+  document.getElementById('ammoEl').textContent = ammo < 0.4 ? '낮음' : ammo < 1.0 ? '보통' : '많음';
+  document.getElementById('tempEl').textContent = `${(tank.temp ?? 25).toFixed(1)}°C`;
+  const ph = tank.ph ?? 7;
+  document.getElementById('phEl').textContent = Math.abs(ph - 7.0) < 0.5 ? '편안함' : '조금 다름';
   const selC = tank.creatures.find(c => c.id === selectedCreatureId), selD = tank.decors.find(d => d.id === selectedDecorId);
   document.getElementById('infoTankSummary').textContent = `${tank.creatures.length}/${TANK_MAX_CAPACITY}마리 · 조형물 ${tank.decors.length}개`;
-  document.getElementById('infoEquipSummary').textContent = `여과 Lv.${tank.filterLevel}(${tank.filterOn ? 'ON' : 'OFF'}) · LED ${tank.ledOn ? 'ON' : 'OFF'}`;
+  document.getElementById('infoEquipSummary').textContent = `여과 ${tank.filterLevel}단계(${tank.filterOn ? 'ON' : 'OFF'}) · 조명 ${tank.ledOn ? 'ON' : 'OFF'}`;
   document.getElementById('infoSelected').textContent = selC ? `${selC.nickname || selC.name} · ${getStageLabel(selC.growth ?? 1)}` : selD ? `${selD.name}` : '없음';
-  document.getElementById('infoRiskSummary').textContent = oxy < 25 ? '🚨 질사 직전!' : !tank.filterOn ? '🚨 여과 OFF' : conflicts.length ? `${conflicts.length}건 주의` : '안전';
+  document.getElementById('infoRiskSummary').textContent = oxy < 20 ? '🚨 공기 부족!' : !tank.filterOn ? '⚠️ 여과 OFF' : conflicts.length ? `${conflicts.length}개 주의` : '편안함';
   const banner = document.getElementById('compatBanner');
-  banner.className = (oxy < 25 || !tank.filterOn || conflicts.length) ? 'compat-banner warn' : 'compat-banner';
-  banner.textContent = (oxy < 25 || !tank.filterOn || conflicts.length) ? `⚠️ 경고: ${[oxy < 25 ? '산소 부족 질사 위험' : '', !tank.filterOn ? '여과기 OFF' : '', ...conflicts].filter(Boolean).join(' · ')}` : '✅ 수질·산소·합사 상태 양호';
+  banner.className = (oxy < 20 || !tank.filterOn || conflicts.length) ? 'compat-banner warn' : 'compat-banner';
+  banner.textContent = (oxy < 20 || !tank.filterOn || conflicts.length) ? `⚠️ 알림: ${[oxy < 20 ? '공기가 모자라요(공기방울 ON!)' : '', !tank.filterOn ? '여과기가 꺼져 있어요' : '', ...conflicts].filter(Boolean).join(' · ')}` : '✅ 물 상태 좋고 친구들 사이도 편해요';
   document.getElementById('filterToggleBtn').textContent = tank.filterOn ? '💧 여과기 ON' : '💧 여과기 OFF';
   document.getElementById('filterToggleBtn').classList.toggle('active', tank.filterOn); document.getElementById('filterToggleBtn').classList.toggle('danger-btn', !tank.filterOn);
-  document.getElementById('ledToggleBtn').textContent = tank.ledOn ? '💡 LED 조명 ON' : '💡 LED 조명 OFF'; document.getElementById('ledToggleBtn').classList.toggle('active', tank.ledOn);
-  document.getElementById('airStoneBtn').textContent = tank.airOn ? '🫧 기포기 ON' : '🫧 기포기 OFF';
+  document.getElementById('ledToggleBtn').textContent = tank.ledOn ? '💡 조명 ON' : '💡 조명 OFF'; document.getElementById('ledToggleBtn').classList.toggle('active', tank.ledOn);
+  document.getElementById('airStoneBtn').textContent = tank.airOn ? '🫧 공기방울 ON' : '🫧 공기방울 OFF';
 }
 
 const canvas = document.getElementById('tankCanvas'), ctx = canvas.getContext('2d');
@@ -751,7 +789,7 @@ function renderTabs() {
   const wrap = document.getElementById('tankTabs'); wrap.innerHTML = '';
   state.tanks.forEach((t, idx) => {
     const btn = document.createElement('button');
-    const warn = (!t.filterOn || (t.oxygen ?? 100) < 30 || getTankConflicts(t).length) ? ' ⚠️' : '';
+    const warn = (!t.filterOn || (t.oxygen ?? 100) < 25 || getTankConflicts(t).length) ? ' ⚠️' : '';
     btn.textContent = `${t.name} (${t.creatures.length}/${TANK_MAX_CAPACITY})${warn}`;
     if (idx === state.activeTank) btn.classList.add('active');
     btn.onclick = () => { state.activeTank = idx; selectedDecorId = null; selectedCreatureId = null; renderTabs(); renderInfoGrid(); renderShop(); saveState(true); };
@@ -767,28 +805,28 @@ function renderShop() {
   (state.activeCat === 'all' ? CATALOG : CATALOG.filter(i => i.cat === state.activeCat)).forEach(item => {
     const btn = document.createElement('button'); btn.className = 'item-btn';
     let note = item.warnText || '';
-    if (item.kind !== 'decor') { if (tank.creatures.some(c => (item.eats || []).includes(c.group))) note = '⚠️ 기존 생물 포식'; else if (tank.creatures.some(c => (c.eats || []).includes(item.group))) note = '⚠️ 잡아먹힘 주의'; }
+    if (item.kind !== 'decor') { if (tank.creatures.some(c => (item.eats || []).includes(c.group))) note = '⚠️ 작은 친구 주의'; else if (tank.creatures.some(c => (c.eats || []).includes(item.group))) note = '⚠️ 큰 친구 주의'; }
     btn.innerHTML = `<strong>${item.name}</strong><span>💰 ${item.price}</span>${note ? `<span class="conflict">${note}</span>` : ''}`;
     btn.onclick = () => enqueueOrder(item.id, item.name, item.kind, item.price); grid.appendChild(btn);
   });
 }
 function enqueueOrder(catalogId, name, kind, price) {
-  if (state.coins < price) return addLog('코인이 부족합니다!');
+  if (state.coins < price) return addLog('코인이 부족해요!');
   state.coins -= price;
   state.deliveries.push({ id: Math.random().toString(36).slice(2, 9), catalogId, name, kind, tankIndex: state.activeTank, arriveAt: Date.now() + DELIVERY_DURATION_MS });
-  addLog(`${name} 주문 완료 (5분 배송 · 1클릭 -5초)`); renderHUD(); renderDeliveries(); saveState(true);
+  addLog(`${name} 주문 완료 (5분 · ⚡ -5초로 단축)`); renderHUD(); renderDeliveries(); saveState(true);
 }
 function renderMarket() {
   const el = document.getElementById('marketList'); el.innerHTML = '';
   (state.marketItems || []).forEach(m => {
     const row = document.createElement('div'); row.className = 'market-row';
-    row.innerHTML = `<div><strong>${m.name}</strong><br><span style="color:var(--muted)">💰 ${m.price}</span></div><button class="primary">낙찰</button>`;
+    row.innerHTML = `<div><strong>${m.name}</strong><br><span style="color:var(--muted)">💰 ${m.price}</span></div><button class="primary">입양</button>`;
     row.querySelector('button').onclick = () => enqueueOrder(m.catalogId, m.name, 'fish', m.price); el.appendChild(row);
   });
 }
 function renderDeliveries() {
   const list = document.getElementById('deliveryList'), now = Date.now();
-  if (!state.deliveries.length) { list.innerHTML = '<div style="color:var(--muted);font-size:12px;">대기 중인 택배가 없습니다.</div>'; return; }
+  if (!state.deliveries.length) { list.innerHTML = '<div style="color:var(--muted);font-size:12px;">대기 중인 택배가 없어요.</div>'; return; }
   list.innerHTML = '';
   state.deliveries.forEach(d => {
     const leftSec = Math.max(0, Math.ceil((d.arriveAt - now) / 1000));
@@ -806,7 +844,7 @@ function processDeliveries(forceRender = false) {
       const tank = state.tanks[d.tankIndex] || state.tanks[0]; unlockCatalogId(d.catalogId);
       if (d.kind === 'decor') tank.decors.push(makeDecor(d.catalogId, 0.35 + Math.random() * 0.3, 0.78, 0));
       else tank.creatures.push(makeCreature(d.catalogId, 0.25 + Math.random() * 0.5, 0.35 + Math.random() * 0.35, 0.35));
-      addLog(`📦 ${d.name} 도착! (도감 등록)`); changed = true;
+      addLog(`📦 ${d.name} 도착! (랜덤 색상 적용)`); changed = true;
     } else remaining.push(d);
   }
   state.deliveries = remaining;
@@ -817,34 +855,34 @@ function processPredation(now) {
   state.lastPredationAt = now; let changed = false;
   for (const tank of state.tanks) {
     const creatures = tank.creatures; if (creatures.length < 2) continue;
-    if (creatures.some(c => c.group === 'turtle') && creatures.some(c => c.group === 'axolotl')) {
-      for (let i = creatures.length - 1; i >= 0; i--) {
-        const c = creatures[i];
-        if (c.group === 'turtle' || c.group === 'axolotl') { c.stress = Math.min(100, (c.stress || 0) + 25); c.hp = (c.hp ?? 100) - 25; if (c.hp <= 0) { addLog(`💀 ${tank.name} 합사 스트레스로 ${c.nickname || c.name} 사망!`); creatures.splice(i, 1); changed = true; } }
-      }
-    }
     for (let i = 0; i < creatures.length; i++) {
       const pred = creatures[i]; if (!pred || !pred.eats || !pred.eats.length) continue;
       const preyIdx = creatures.findIndex((prey, j) => j !== i && pred.eats.includes(prey.group));
-      if (preyIdx !== -1 && Math.random() < 0.45) { const prey = creatures[preyIdx]; addLog(`🦈 ${pred.nickname || pred.name}이(가) ${prey.nickname || prey.name} 포식!`); creatures.splice(preyIdx, 1); if (preyIdx < i) i--; changed = true; break; }
+      if (preyIdx !== -1 && Math.random() < 0.22) {
+        const prey = creatures[preyIdx];
+        prey.hp = (prey.hp ?? 100) - 25;
+        addLog(`⚠️ ${pred.nickname || pred.name}이(가) ${prey.nickname || prey.name}을(를) 콕 쪼았어요!`);
+        if (prey.hp <= 0) { creatures.splice(preyIdx, 1); if (preyIdx < i) i--; }
+        changed = true; break;
+      }
     }
   }
   if (changed) { renderTabs(); renderInfoGrid(); renderShop(); saveState(true); }
 }
 function tryBreed(tank, now) {
-  if (!tank.filterOn || (tank.waterQuality ?? 100) < 65 || (tank.oxygen ?? 100) < 60 || tank.creatures.length >= TANK_MAX_CAPACITY || now - tank.lastBreedAt < BREED_INTERVAL_MS) return;
+  if (!tank.filterOn || (tank.waterQuality ?? 100) < 60 || (tank.oxygen ?? 100) < 55 || tank.creatures.length >= TANK_MAX_CAPACITY || now - tank.lastBreedAt < BREED_INTERVAL_MS) return;
   tank.lastBreedAt = now; const counts = {};
   for (const c of tank.creatures) if (c.breedable && (c.growth ?? 1) >= 1) counts[c.catalogId] = (counts[c.catalogId] || 0) + 1;
   const pairs = Object.entries(counts).filter(([, n]) => n >= 2).map(([k]) => k);
   if (!pairs.length || Math.random() > 0.45) return;
   const chosen = pairs[Math.floor(Math.random() * pairs.length)];
   tank.creatures.push(makeCreature(chosen, 0.3 + Math.random() * 0.4, 0.45 + Math.random() * 0.3, 0.1));
-  unlockCatalogId(chosen); state.coins += 20; addLog(`🧬 ${tank.name}에서 치어 번식! (+20코인)`); renderTabs(); renderHUD(); saveState(true);
+  unlockCatalogId(chosen); state.coins += 20; addLog(`🧬 아기 친구가 태어났어요! (+20코인)`); renderTabs(); renderHUD(); saveState(true);
 }
 function renderDex() {
   const unlocked = new Set(state.unlockedIds || []);
   document.getElementById('dexSummary').textContent = `수집률: ${unlocked.size} / ${CATALOG.length}`;
-  document.getElementById('dexGrid').innerHTML = CATALOG.map(item => `<div class="dex-card ${unlocked.has(item.id) ? '' : 'locked'}"><strong>${unlocked.has(item.id) ? '✅' : '🔒'} ${item.name}</strong><br><span style="color:var(--muted)">${item.kind === 'decor' ? '조형물' : '생물'} · 희귀 ${item.rarity}x</span></div>`).join('');
+  document.getElementById('dexGrid').innerHTML = CATALOG.map(item => `<div class="dex-card ${unlocked.has(item.id) ? '' : 'locked'}"><strong>${unlocked.has(item.id) ? '✅' : '🔒'} ${item.name}</strong><br><span style="color:var(--muted)">${item.kind === 'decor' ? '건축·조형물' : '친구'} · 인기 ${item.rarity}x</span></div>`).join('');
 }
 function renderLogs() { document.getElementById('logEl').innerHTML = state.logs.map(l => `<div>${l}</div>`).join(''); }
 function renderHUD() {
@@ -854,7 +892,7 @@ function renderHUD() {
   const stock = Math.max(0, state.foodStock ?? 0), est = evaluateTourReward(tank);
   document.getElementById('coinsEl').textContent = `💰 ${state.coins}`; document.getElementById('foodEl').textContent = `🌾 먹이 ${stock}`; document.getElementById('foodStockText').textContent = `남은 재고: ${stock}`;
   document.getElementById('feedBtn').disabled = stock <= 0; document.getElementById('tourEl').textContent = `🎟️ 관광권 ${state.tourTicket}/${TOUR_MAX_TICKETS}`; document.getElementById('tourBtn').disabled = state.tourTicket <= 0;
-  document.getElementById('tourEstimateEl').textContent = `예상: +${est.reward}원 (종 ${est.uniqueSpecies} · 퀄리티 ${est.qualityPct}%)`;
+  document.getElementById('tourEstimateEl').textContent = `예상: +${est.reward}원 (종류 ${est.uniqueSpecies} · 매력 ${est.qualityPct}%)`;
   document.getElementById('tourTimerEl').textContent = state.tourTicket >= TOUR_MAX_TICKETS ? '최대 충전 완료' : `다음 충전 ${String(Math.floor(tourLeftSec / 60)).padStart(2, '0')}:${String(tourLeftSec % 60).padStart(2, '0')}`;
   document.getElementById('breedInfoEl').textContent = `🧬 번식 ${breedLeft}s`; document.getElementById('nameChargeEl').textContent = `🏷️ 이름 ${state.namingCharges}/${NAME_MAX_CHARGES}`;
   document.getElementById('sandbagHitsEl').textContent = `총 타격: ${state.sandbagHits || 0}회`; document.getElementById('sandbagCapEl').textContent = `이번 분: ${state.sandbagMinuteEarned || 0} / ${SANDBAG_MINUTE_CAP}원`;
@@ -868,31 +906,31 @@ sandbagBtn.onclick = () => {
   sandbagBtn.classList.add('hit'); setTimeout(() => sandbagBtn.classList.remove('hit'), 110); renderHUD(); saveState();
 };
 document.getElementById('tourBtn').onclick = () => {
-  if (state.tourTicket <= 0) return addLog('관광권이 없습니다. 10분마다 1회 충전됩니다.');
+  if (state.tourTicket <= 0) return addLog('관광권이 없어요. 10분마다 1장 충전돼요.');
   const tank = state.tanks[state.activeTank], est = evaluateTourReward(tank);
   state.tourTicket -= 1; if (!state.tourNextAt || Date.now() >= state.tourNextAt) state.tourNextAt = Date.now() + TOUR_REFILL_MS;
-  state.coins += est.reward; tank.creatures.forEach(c => { c.stress = Math.max(0, (c.stress || 0) - 18); });
-  addLog(`🎟️ ${tank.name} 관광 평가 완료! +${est.reward}원`); renderHUD(); renderInfoGrid(); saveState(true);
+  state.coins += est.reward; tank.creatures.forEach(c => { c.stress = Math.max(0, (c.stress || 0) - 20); });
+  addLog(`🎟️ ${tank.name} 관광 완료! +${est.reward}원`); renderHUD(); renderInfoGrid(); saveState(true);
 };
 document.getElementById('buyFoodBtn').onclick = buyFoodPack;
-document.getElementById('feedBtn').onclick = () => { if (spawnFood(undefined, undefined, 3)) addLog('🍖 산 사료 3알 급여'); };
+document.getElementById('feedBtn').onclick = () => { if (spawnFood(undefined, undefined, 3)) addLog('🍖 사료 3알 급여'); };
 document.getElementById('filterToggleBtn').onclick = () => { const t = state.tanks[state.activeTank]; t.filterOn = !t.filterOn; addLog(t.filterOn ? '💧 여과기 ON' : '⚠️ 여과기 OFF'); renderTabs(); renderInfoGrid(); saveState(true); };
-document.getElementById('airStoneBtn').onclick = () => { const t = state.tanks[state.activeTank]; t.airOn = !t.airOn; addLog(t.airOn ? '🫧 기포기 ON' : '⚠️ 기포기 OFF'); renderInfoGrid(); saveState(true); };
-document.getElementById('ledToggleBtn').onclick = () => { const t = state.tanks[state.activeTank]; t.ledOn = !t.ledOn; addLog(t.ledOn ? '💡 LED ON' : '💡 LED OFF'); renderInfoGrid(); saveState(true); };
-document.getElementById('waterChangeBtn').onclick = () => { if (state.coins < 25) return addLog('환수 비용(25코인)이 부족합니다.'); const t = state.tanks[state.activeTank]; state.coins -= 25; t.waterQuality = Math.min(100, (t.waterQuality ?? 100) + 25); t.ammonia = Math.max(0, Number(((t.ammonia ?? 0) - 0.45).toFixed(2))); addLog('🔄 환수 완료 (+25% 수질)'); renderHUD(); renderInfoGrid(); saveState(true); };
-document.getElementById('buyFilterBtn').onclick = () => { if (state.coins < 120) return addLog('코인이 부족합니다.'); const t = state.tanks[state.activeTank]; state.coins -= 120; t.filterLevel = (t.filterLevel || 1) + 1; t.filterOn = true; addLog(`⚙️ 여과기 Lv.${t.filterLevel} 업그레이드!`); renderHUD(); renderInfoGrid(); saveState(true); };
-document.getElementById('buyLedBtn').onclick = () => { if (state.coins < 100) return addLog('코인이 부족합니다.'); const t = state.tanks[state.activeTank]; state.coins -= 100; t.ledLevel = (t.ledLevel || 1) + 1; t.ledOn = true; addLog(`🌈 LED Lv.${t.ledLevel} 업그레이드!`); renderHUD(); renderInfoGrid(); saveState(true); };
-document.getElementById('renameBtn').onclick = () => { const t = state.tanks[state.activeTank], target = t.creatures.find(c => c.id === selectedCreatureId), nick = document.getElementById('nameInput').value.trim(); if (!target) return addLog('어항에서 생물을 먼저 클릭하세요.'); if (!nick) return addLog('새 이름을 입력하세요.'); if (state.namingCharges <= 0) return addLog('이름 짓기 횟수가 없습니다.'); target.nickname = nick; state.namingCharges -= 1; document.getElementById('nameInput').value = ''; addLog(`🏷️ ${target.name}에게 "${nick}" 이름 부여!`); renderInfoGrid(); renderHUD(); saveState(true); };
+document.getElementById('airStoneBtn').onclick = () => { const t = state.tanks[state.activeTank]; t.airOn = !t.airOn; addLog(t.airOn ? '🫧 공기방울 ON' : '⚠️ 공기방울 OFF'); renderInfoGrid(); saveState(true); };
+document.getElementById('ledToggleBtn').onclick = () => { const t = state.tanks[state.activeTank]; t.ledOn = !t.ledOn; addLog(t.ledOn ? '💡 조명 ON' : '💡 조명 OFF'); renderInfoGrid(); saveState(true); };
+document.getElementById('waterChangeBtn').onclick = () => { if (state.coins < 25) return addLog('물갈이 비용(25코인)이 부족해요.'); const t = state.tanks[state.activeTank]; state.coins -= 25; t.waterQuality = Math.min(100, (t.waterQuality ?? 100) + 30); t.ammonia = Math.max(0, Number(((t.ammonia ?? 0) - 0.5).toFixed(2))); addLog('🔄 물갈이 완료!'); renderHUD(); renderInfoGrid(); saveState(true); };
+document.getElementById('buyFilterBtn').onclick = () => { if (state.coins < 120) return addLog('코인이 부족해요.'); const t = state.tanks[state.activeTank]; state.coins -= 120; t.filterLevel = (t.filterLevel || 1) + 1; t.filterOn = true; addLog(`⚙️ 여과기 ${t.filterLevel}단계 강화!`); renderHUD(); renderInfoGrid(); saveState(true); };
+document.getElementById('buyLedBtn').onclick = () => { if (state.coins < 100) return addLog('코인이 부족해요.'); const t = state.tanks[state.activeTank]; state.coins -= 100; t.ledLevel = (t.ledLevel || 1) + 1; t.ledOn = true; addLog(`🌈 조명 ${t.ledLevel}단계 강화!`); renderHUD(); renderInfoGrid(); saveState(true); };
+document.getElementById('renameBtn').onclick = () => { const t = state.tanks[state.activeTank], target = t.creatures.find(c => c.id === selectedCreatureId), nick = document.getElementById('nameInput').value.trim(); if (!target) return addLog('어항에서 친구를 먼저 눌러주세요.'); if (!nick) return addLog('이름을 입력해주세요.'); if (state.namingCharges <= 0) return addLog('이름 짓기 횟수가 없어요.'); target.nickname = nick; state.namingCharges -= 1; document.getElementById('nameInput').value = ''; addLog(`🏷️ "${nick}" 이름 지어주기 완료!`); renderInfoGrid(); renderHUD(); saveState(true); };
 document.getElementById('couponBtn').onclick = () => {
   const code = document.getElementById('couponInput').value.trim().toLowerCase();
-  if (code === TOUR_COUPON_CODE) { if (state.tourCouponUsed) return addLog('이미 사용한 쿠폰(no auto)입니다.'); state.tourCouponUsed = true; state.tourTicket = Math.min(TOUR_MAX_TICKETS, (state.tourTicket || 0) + 3); addLog('🎟️ 쿠폰 no auto 적용! 관광권 +3개 지급'); renderHUD(); saveState(true); return; }
-  if (code !== COUPON_CODE) return addLog('유효하지 않은 쿠폰 코드입니다.'); if (state.couponUsed) return addLog('이미 사용한 쿠폰입니다.');
-  state.couponUsed = true; state.coins += 200; addLog('🎁 쿠폰 dyzonzal 적용! +200코인'); renderHUD(); saveState(true);
+  if (code === TOUR_COUPON_CODE) { if (state.tourCouponUsed) return addLog('이미 사용한 쿠폰이에요.'); state.tourCouponUsed = true; state.tourTicket = Math.min(TOUR_MAX_TICKETS, (state.tourTicket || 0) + 3); addLog('🎟️ no auto 쿠폰 적용! 관광권 +3장'); renderHUD(); saveState(true); return; }
+  if (code !== COUPON_CODE) return addLog('없는 쿠폰 코드예요.'); if (state.couponUsed) return addLog('이미 사용한 쿠폰이에요.');
+  state.couponUsed = true; state.coins += 200; addLog('🎁 dyzonzal 쿠폰 적용! +200코인'); renderHUD(); saveState(true);
 };
-const patchModal = document.getElementById('patchModal'), dexModal = document.getElementById('dexModal');
-function openPatch() { patchModal.classList.add('open'); } function closePatch() { patchModal.classList.remove('open'); state.seenPatch = true; saveState(true); }
-document.getElementById('patchBtn').onclick = openPatch; document.getElementById('closeModalBtn').onclick = closePatch;
-document.getElementById('modalCode').onclick = () => { document.getElementById('couponInput').value = TOUR_COUPON_CODE; closePatch(); document.getElementById('couponBtn').click(); };
+const tutorialModal = document.getElementById('tutorialModal'), dexModal = document.getElementById('dexModal');
+function openTutorial() { tutorialModal.classList.add('open'); } function closeTutorial() { tutorialModal.classList.remove('open'); state.seenTutorial = true; saveState(true); }
+document.getElementById('tutorialBtn').onclick = openTutorial; document.getElementById('closeTutorialBtn').onclick = closeTutorial;
+document.getElementById('modalCode').onclick = () => { document.getElementById('couponInput').value = TOUR_COUPON_CODE; closeTutorial(); document.getElementById('couponBtn').click(); };
 document.getElementById('dexBtn').onclick = () => { renderDex(); dexModal.classList.add('open'); }; document.getElementById('closeDexBtn').onclick = () => dexModal.classList.remove('open');
 
 function canvasPos(e) { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * canvas.width, y: ((e.clientY - r.top) / r.height) * canvas.height }; }
@@ -907,9 +945,9 @@ canvas.addEventListener('pointerdown', e => {
 canvas.addEventListener('pointermove', e => { if (!draggingDecorId) return; const p = canvasPos(e), d = state.tanks[state.activeTank].decors.find(item => item.id === draggingDecorId); if (!d) return; d.x = Math.max(0.08, Math.min(0.92, (p.x - dragOffset.x) / canvas.width)); d.y = Math.max(0.22, Math.min(0.93, (p.y - dragOffset.y) / canvas.height)); });
 window.addEventListener('pointerup', () => { draggingDecorId = null; canvas.classList.remove('dragging'); saveState(true); });
 document.getElementById('editModeBtn').onclick = e => { editMode = !editMode; e.target.textContent = editMode ? '✋ 배치/이동 모드' : '🍖 먹이 클릭 모드'; e.target.classList.toggle('active', editMode); };
-document.getElementById('rotateBtn').onclick = () => { const d = state.tanks[state.activeTank].decors.find(i => i.id === selectedDecorId); if (!d) return addLog('조형물을 먼저 선택하세요.'); d.angle = (d.angle + 0.25) % (Math.PI * 2); saveState(true); };
-document.getElementById('deleteBtn').onclick = () => { const t = state.tanks[state.activeTank]; if (!selectedDecorId) return addLog('삭제할 조형물을 선택하세요.'); t.decors = t.decors.filter(i => i.id !== selectedDecorId); selectedDecorId = null; addLog('조형물 삭제'); renderInfoGrid(); saveState(true); };
-document.getElementById('resetSaveBtn').onclick = () => { SAVE_KEYS_PRIORITY.forEach(k => localStorage.removeItem(k)); state = createDefaultState(); selectedCreatureId = null; selectedDecorId = null; renderAll(); openPatch(); saveState(true); };
+document.getElementById('rotateBtn').onclick = () => { const d = state.tanks[state.activeTank].decors.find(i => i.id === selectedDecorId); if (!d) return addLog('조형물을 먼저 눌러주세요.'); d.angle = (d.angle + 0.25) % (Math.PI * 2); saveState(true); };
+document.getElementById('deleteBtn').onclick = () => { const t = state.tanks[state.activeTank]; if (!selectedDecorId) return addLog('삭제할 조형물을 눌러주세요.'); t.decors = t.decors.filter(i => i.id !== selectedDecorId); selectedDecorId = null; addLog('조형물 삭제'); renderInfoGrid(); saveState(true); };
+document.getElementById('resetSaveBtn').onclick = () => { SAVE_KEYS_PRIORITY.forEach(k => localStorage.removeItem(k)); state = createDefaultState(); selectedCreatureId = null; selectedDecorId = null; renderAll(); openTutorial(); saveState(true); };
 
 function drawDecor(d) {
   const cx = d.x * canvas.width, cy = d.y * canvas.height;
@@ -924,10 +962,8 @@ function drawDecor(d) {
   } else if (d.decorType === 'arch') {
     ctx.fillStyle = '#475569'; ctx.fillRect(-d.w * 0.46, d.h * 0.28, d.w * 0.92, 16);
     ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 16; ctx.beginPath(); ctx.arc(0, d.h * 0.24, d.w * 0.35, Math.PI, 0); ctx.stroke();
-    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, d.h * 0.24, d.w * 0.35 - 7, Math.PI, 0); ctx.stroke();
     for (const px of [-0.38, 0.34]) { ctx.fillStyle = '#64748b'; ctx.fillRect(d.w * px, d.h * 0.02, 22, d.h * 0.35); }
   } else if (d.decorType === 'castle') {
-    // 유리성 계단 + 본관 + 탑 + 창문 + 깃발
     ctx.fillStyle = '#334155'; ctx.fillRect(-d.w * 0.48, d.h * 0.34, d.w * 0.96, 16);
     const g = ctx.createLinearGradient(0, -d.h * 0.35, 0, d.h * 0.35); g.addColorStop(0, 'rgba(224,242,254,0.65)'); g.addColorStop(1, 'rgba(56,189,248,0.28)');
     ctx.fillStyle = g; ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 2.5;
@@ -959,15 +995,16 @@ function drawDecor(d) {
 }
 function drawCreature(c, t) {
   const x = c.x * canvas.width, y = c.y * canvas.height, dir = c.vx >= 0 ? 1 : -1, s = 22 * c.size, wag = Math.sin(t * 0.012 + c.phase) * 0.35;
+  const pal = c.palette || ['#22d3ee', '#ef4444'];
   ctx.save(); ctx.translate(x, y);
   if (c.id === selectedCreatureId) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, s * 1.15, 0, Math.PI * 2); ctx.stroke(); }
   ctx.save(); ctx.scale(dir, 1);
-  if (c.kind === 'jelly') { const pulse = Math.sin(t * 0.006 + c.phase) * 0.14; ctx.fillStyle = 'rgba(165, 243, 252, 0.72)'; ctx.beginPath(); ctx.arc(0, 0, s * (0.75 + pulse), Math.PI, 0); ctx.fill(); ctx.strokeStyle = c.palette[1]; ctx.lineWidth = 2; for (const dx of [-0.4, -0.15, 0.15, 0.4]) { ctx.beginPath(); ctx.moveTo(s * dx, 0); ctx.quadraticCurveTo(s * dx + wag * 14, s * 0.6, s * dx, s * 1.15); ctx.stroke(); } }
-  else if (c.kind === 'turtle') { ctx.fillStyle = c.palette[0]; ctx.beginPath(); ctx.ellipse(s * 0.65, s * 0.12, s * 0.32, s * 0.22, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = c.palette[1]; ctx.beginPath(); ctx.ellipse(0, 0, s * 0.85, s * 0.52, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1.5; ctx.stroke(); }
-  else if (c.kind === 'axolotl') { ctx.strokeStyle = c.palette[1]; ctx.lineWidth = 3; for (const dy of [-0.35, -0.15, 0.15]) { ctx.beginPath(); ctx.moveTo(s * 0.35, s * dy); ctx.lineTo(s * 0.75, s * (dy * 1.6) + wag * 6); ctx.stroke(); } ctx.fillStyle = c.palette[0]; ctx.beginPath(); ctx.ellipse(0, 0, s * 0.9, s * 0.36, 0, 0, Math.PI * 2); ctx.fill(); }
-  else if (c.kind === 'shrimp') { ctx.strokeStyle = c.palette[0]; ctx.lineWidth = s * 0.26; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, 0, s * 0.45, Math.PI * 0.85, Math.PI * 1.95); ctx.stroke(); }
-  else if (c.kind === 'snail') { ctx.fillStyle = c.palette[1]; ctx.beginPath(); ctx.ellipse(0, s * 0.22, s * 0.55, s * 0.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = c.palette[0]; ctx.beginPath(); ctx.arc(-s * 0.05, -s * 0.05, s * 0.38, 0, Math.PI * 2); ctx.fill(); }
-  else { ctx.save(); ctx.translate(-s * 0.72, 0); ctx.rotate(wag); ctx.fillStyle = c.palette[1]; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-s * 0.65, -s * 0.45); ctx.lineTo(-s * 0.45, 0); ctx.lineTo(-s * 0.65, s * 0.45); ctx.closePath(); ctx.fill(); ctx.restore(); const g = ctx.createLinearGradient(-s, -s * 0.5, s, s * 0.5); g.addColorStop(0, c.palette[1]); g.addColorStop(0.55, c.palette[0]); g.addColorStop(1, '#fff'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, s * 0.85, s * 0.46, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(s * 0.48, -s * 0.08, s * 0.12, 0, Math.PI * 2); ctx.fill(); }
+  if (c.kind === 'jelly') { const pulse = Math.sin(t * 0.006 + c.phase) * 0.14; ctx.fillStyle = pal[0]; ctx.globalAlpha = 0.72; ctx.beginPath(); ctx.arc(0, 0, s * (0.75 + pulse), Math.PI, 0); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = pal[1]; ctx.lineWidth = 2; for (const dx of [-0.4, -0.15, 0.15, 0.4]) { ctx.beginPath(); ctx.moveTo(s * dx, 0); ctx.quadraticCurveTo(s * dx + wag * 14, s * 0.6, s * dx, s * 1.15); ctx.stroke(); } }
+  else if (c.kind === 'turtle') { ctx.fillStyle = pal[0]; ctx.beginPath(); ctx.ellipse(s * 0.65, s * 0.12, s * 0.32, s * 0.22, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = pal[1]; ctx.beginPath(); ctx.ellipse(0, 0, s * 0.85, s * 0.52, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1.5; ctx.stroke(); }
+  else if (c.kind === 'axolotl') { ctx.strokeStyle = pal[1]; ctx.lineWidth = 3; for (const dy of [-0.35, -0.15, 0.15]) { ctx.beginPath(); ctx.moveTo(s * 0.35, s * dy); ctx.lineTo(s * 0.75, s * (dy * 1.6) + wag * 6); ctx.stroke(); } ctx.fillStyle = pal[0]; ctx.beginPath(); ctx.ellipse(0, 0, s * 0.9, s * 0.36, 0, 0, Math.PI * 2); ctx.fill(); }
+  else if (c.kind === 'shrimp') { ctx.strokeStyle = pal[0]; ctx.lineWidth = s * 0.26; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, 0, s * 0.45, Math.PI * 0.85, Math.PI * 1.95); ctx.stroke(); }
+  else if (c.kind === 'snail') { ctx.fillStyle = pal[1]; ctx.beginPath(); ctx.ellipse(0, s * 0.22, s * 0.55, s * 0.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = pal[0]; ctx.beginPath(); ctx.arc(-s * 0.05, -s * 0.05, s * 0.38, 0, Math.PI * 2); ctx.fill(); }
+  else { ctx.save(); ctx.translate(-s * 0.72, 0); ctx.rotate(wag); ctx.fillStyle = pal[1]; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-s * 0.65, -s * 0.45); ctx.lineTo(-s * 0.45, 0); ctx.lineTo(-s * 0.65, s * 0.45); ctx.closePath(); ctx.fill(); ctx.restore(); const g = ctx.createLinearGradient(-s, -s * 0.5, s, s * 0.5); g.addColorStop(0, pal[1]); g.addColorStop(0.55, pal[0]); g.addColorStop(1, '#fff'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, s * 0.85, s * 0.46, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(s * 0.48, -s * 0.08, s * 0.12, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
   const stage = (c.growth ?? 1) < 1 ? `[${getStageLabel(c.growth ?? 1)}]` : '';
   const label = `${c.nickname ? c.nickname + ' ' : ''}${stage}`.trim();
@@ -1000,8 +1037,8 @@ function loop(now) {
     else { if (c.x < 0.07 || c.x > 0.93) c.vx *= -1; if (c.y < 0.16 || c.y > 0.82) c.vy *= -1; }
     for (let i = foods.length - 1; i >= 0; i--) {
       if (Math.hypot(foods[i].x / canvas.width - c.x, foods[i].y / canvas.height - c.y) < 0.06) {
-        foods.splice(i, 1); c.stress = Math.max(0, (c.stress || 0) - 6); c.hp = Math.min(100, (c.hp ?? 100) + 5);
-        c.growth = Math.min(1, (c.growth ?? 1) + 0.08); c.size = (c.baseSize || 1) * (0.55 + 0.45 * c.growth);
+        foods.splice(i, 1); c.stress = Math.max(0, (c.stress || 0) - 8); c.hp = Math.min(100, (c.hp ?? 100) + 8);
+        c.growth = Math.min(1, (c.growth ?? 1) + 0.09); c.size = (c.baseSize || 1) * (0.55 + 0.45 * c.growth);
       }
     }
     drawCreature(c, now);
@@ -1010,7 +1047,7 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 function renderAll() { renderTabs(); renderCatTabs(); renderShop(); renderMarket(); renderInfoGrid(); renderDeliveries(); renderLogs(); renderHUD(); }
-renderAll(); if (!state.seenPatch) openPatch(); requestAnimationFrame(loop);
+renderAll(); if (!state.seenTutorial) openTutorial(); requestAnimationFrame(loop);
 </script>
 </body>
 </html>
