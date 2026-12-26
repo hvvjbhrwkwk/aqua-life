@@ -1,20 +1,1610 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>아쿠아 라이프 v2</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>아쿠아 라이프 v2 - 멀티 어항 & 현실 배송 시뮬레이터</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { margin: 0; font-family: system-ui, sans-serif; background: #0b1622; color: #e8f4ff; display: grid; place-items: center; min-height: 100vh; }
-    .box { max-width: 520px; padding: 24px; border-radius: 16px; background: #13263a; text-align: center; }
-    button { margin-top: 12px; padding: 10px 16px; border: 0; border-radius: 10px; background: #38bdf8; color: #062033; font-weight: 700; cursor: pointer; }
+    * { font-family: 'Noto Sans KR', sans-serif; box-sizing: border-box; }
+    body {
+      background: radial-gradient(circle at top, #0d2633 0%, #061218 55%, #03090d 100%);
+      color: #e6f4f8;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 35, 46, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.65); }
+
+    .glass-panel {
+      background: rgba(10, 26, 36, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(103, 232, 249, 0.14);
+    }
+    .tank-frame {
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.68),
+        0 0 0 4px #173240,
+        0 0 0 6px #091720,
+        inset 0 0 36px rgba(56, 189, 248, 0.16);
+    }
+    .tab-active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(20, 184, 166, 0.25));
+      border-bottom-color: #38bdf8 !important;
+      color: #7dd3fc;
+    }
+    .slot-active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.26), rgba(16, 185, 129, 0.18));
+      border-color: rgba(56, 189, 248, 0.7) !important;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.18);
+    }
+    @keyframes slideIn {
+      from { transform: translateY(-14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-anim { animation: slideIn 0.22s ease-out forwards; }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(167, 139, 250, 0.4); }
+      50% { box-shadow: 0 0 14px 2px rgba(167, 139, 250, 0.65); }
+    }
+    .ready-glow { animation: pulseGlow 1.6s infinite; }
   </style>
 </head>
-<body>
-  <div class="box">
-    <h2>아쿠아 라이프 v2</h2>
-    <p>GitHub Pages 연결이 완료되었습니다. 기존에 쓰던 아쿠아 라이프 v2 전체 코드를 이 파일에 붙여넣고 커밋하면 바로 게임이 실행됩니다.</p>
-    <button onclick="location.reload()">새로고침</button>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="w-full max-w-[1400px] mx-auto px-3 sm:px-6 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-teal-500 flex items-center justify-center text-xl shadow-lg shadow-cyan-500/20">
+        🐠
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">아쿠아 라이프</h1>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 font-semibold">v2.0</span>
+        </div>
+        <p class="text-[11px] text-cyan-200/70">멀티 어항 & 현실 택배 배송 시뮬레이터</p>
+      </div>
+    </div>
+
+    <!-- Top HUD -->
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
+      <div class="glass-panel px-3 py-1.5 rounded-xl flex items-center gap-1.5" title="보유 자금">
+        <span>💰</span>
+        <span class="font-bold text-amber-300" id="hud-money">100,000</span>
+        <span class="text-[11px] text-slate-400">원</span>
+      </div>
+      <div class="glass-panel px-2.5 py-1.5 rounded-xl flex items-center gap-1.5" title="설치된 어항 / 해금 슬롯">
+        <span>🏺</span>
+        <span id="hud-slots" class="font-semibold text-cyan-300">0 / 2</span>
+      </div>
+      <div class="glass-panel px-2.5 py-1.5 rounded-xl flex items-center gap-1.5" title="게임 경과 시간">
+        <span>🕒</span>
+        <span id="hud-clock" class="font-semibold text-slate-200">Day 1 · 09:00</span>
+      </div>
+      <button onclick="switchTab('delivery')" class="glass-panel px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 hover:border-violet-400/60 transition cursor-pointer" title="배송 현황 보기">
+        <span>📦</span>
+        <span id="hud-delivery" class="font-semibold text-violet-300">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Grid -->
+  <main class="flex-1 w-full max-w-[1400px] mx-auto px-3 sm:px-6 pb-6 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- Left Column: Tank Slots + Canvas + Quick Care Bar -->
+    <section class="lg:col-span-7 flex flex-col gap-3">
+      <!-- Tank Slot Selector (1 ~ 4) -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="tank-slots-bar"></div>
+
+      <!-- Tank Viewport -->
+      <div class="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden tank-frame bg-[#061822]">
+        <canvas id="aquarium-canvas" class="w-full h-full block"></canvas>
+
+        <!-- Empty Slot / Locked Overlay -->
+        <div id="tank-empty-overlay" class="hidden absolute inset-0 bg-[#05151f]/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+          <div class="text-4xl sm:text-5xl mb-3" id="empty-icon">🫙</div>
+          <h2 class="text-base sm:text-lg font-bold text-white mb-1.5" id="empty-title">빈 어항 슬롯</h2>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-md mb-4" id="empty-desc">
+            아직 설치된 어항이 없습니다. 상점에서 어항을 주문해 배송받거나 창고에서 어항을 설치해 주세요!
+          </p>
+          <div class="flex flex-wrap justify-center gap-2" id="empty-actions"></div>
+        </div>
+
+        <!-- Tank HUD Overlay Badges (shown when tank is installed) -->
+        <div id="tank-badges" class="hidden absolute top-2.5 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
+          <div class="flex flex-wrap gap-1.5">
+            <span id="badge-tank-name" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-950/70 border border-cyan-400/40 text-cyan-200 font-semibold backdrop-blur-sm">어항 1</span>
+            <span id="badge-light" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 backdrop-blur-sm">💡 ON</span>
+            <span id="badge-temp" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-950/65 border border-emerald-300/30 text-emerald-200 backdrop-blur-sm">25.0°C</span>
+            <span id="badge-quality" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-950/65 border border-sky-300/30 text-sky-200 backdrop-blur-sm">수질 100%</span>
+            <span id="badge-ph" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-950/65 border border-cyan-300/30 text-cyan-100 backdrop-blur-sm">pH 7.0</span>
+          </div>
+          <button id="dead-alert" onclick="cleanTank()" class="pointer-events-auto hidden text-xs px-2.5 py-1 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white font-semibold shadow-lg animate-pulse cursor-pointer">
+            ⚠️ 폐사 생물 건져내기
+          </button>
+        </div>
+
+        <!-- Bottom Substrate Label -->
+        <div id="badge-substrate" class="hidden absolute bottom-2 left-2.5 text-[10px] px-2 py-0.5 rounded bg-black/50 text-slate-300 pointer-events-none">
+          바닥재: 없음
+        </div>
+        <div id="badge-creature-count" class="hidden absolute bottom-2 right-2.5 text-[10px] px-2 py-0.5 rounded bg-black/50 text-cyan-200 pointer-events-none">
+          생물: 0 / 8
+        </div>
+      </div>
+
+      <!-- Quick Care Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button onclick="feedTank()" class="glass-panel hover:bg-cyan-500/20 active:scale-[0.98] transition rounded-xl p-2.5 flex items-center justify-center gap-2 text-xs sm:text-sm font-medium cursor-pointer">
+          <span class="text-lg">🍤</span>
+          <div class="text-left leading-tight">
+            <div>먹이 주기</div>
+            <div class="text-[10px] text-cyan-300/80" id="food-label">보유: 0회</div>
+          </div>
+        </button>
+        <button onclick="waterChange()" class="glass-panel hover:bg-sky-500/20 active:scale-[0.98] transition rounded-xl p-2.5 flex items-center justify-center gap-2 text-xs sm:text-sm font-medium cursor-pointer">
+          <span class="text-lg">🪣</span>
+          <div class="text-left leading-tight">
+            <div>환수하기</div>
+            <div class="text-[10px] text-sky-300/80">수질 +30%</div>
+          </div>
+        </button>
+        <button onclick="cleanTank()" class="glass-panel hover:bg-emerald-500/20 active:scale-[0.98] transition rounded-xl p-2.5 flex items-center justify-center gap-2 text-xs sm:text-sm font-medium cursor-pointer">
+          <span class="text-lg">🧽</span>
+          <div class="text-left leading-tight">
+            <div>이끼·사체 청소</div>
+            <div class="text-[10px] text-emerald-300/80">즉시 정리</div>
+          </div>
+        </button>
+        <button onclick="toggleLight()" class="glass-panel hover:bg-amber-500/20 active:scale-[0.98] transition rounded-xl p-2.5 flex items-center justify-center gap-2 text-xs sm:text-sm font-medium cursor-pointer">
+          <span class="text-lg" id="btn-light-icon">💡</span>
+          <div class="text-left leading-tight">
+            <div>조명 전환</div>
+            <div class="text-[10px] text-amber-300/80" id="btn-light-text">ON</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Bottom Summary Strip -->
+      <div class="glass-panel rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+        <div class="flex flex-wrap items-center gap-3">
+          <span>🌿 수초 버프: <strong class="text-emerald-300" id="stat-plant">+0%</strong></span>
+          <span>⚙️ 여과력: <strong class="text-cyan-300" id="stat-filter">없음</strong></span>
+          <span>💸 관람 수익: <strong class="text-amber-300" id="stat-income">+0원/초</strong></span>
+        </div>
+        <button onclick="confirmReset()" class="text-[11px] text-slate-400 hover:text-rose-400 underline cursor-pointer">
+          게임 초기화
+        </button>
+      </div>
+    </section>
+
+    <!-- Right Column: Tabbed Control Panel -->
+    <aside class="lg:col-span-5 flex flex-col glass-panel rounded-2xl overflow-hidden min-h-[520px] max-h-[760px]">
+      <nav class="grid grid-cols-4 border-b border-cyan-500/15 bg-slate-950/40 text-xs font-semibold">
+        <button data-tab="shop" onclick="switchTab('shop')" class="tab-btn py-3 px-1 border-b-2 border-transparent hover:text-cyan-200 transition cursor-pointer tab-active">
+          🛒 상점
+        </button>
+        <button data-tab="delivery" onclick="switchTab('delivery')" class="tab-btn py-3 px-1 border-b-2 border-transparent hover:text-cyan-200 transition cursor-pointer relative">
+          📦 배송
+          <span id="tab-delivery-badge" class="hidden ml-1 text-[10px] px-1.5 py-0.2 rounded-full bg-violet-500 text-white font-bold">0</span>
+        </button>
+        <button data-tab="warehouse" onclick="switchTab('warehouse')" class="tab-btn py-3 px-1 border-b-2 border-transparent hover:text-cyan-200 transition cursor-pointer">
+          🎒 창고·꾸미기
+        </button>
+        <button data-tab="info" onclick="switchTab('info')" class="tab-btn py-3 px-1 border-b-2 border-transparent hover:text-cyan-200 transition cursor-pointer">
+          📊 어항정보
+        </button>
+      </nav>
+
+      <div id="panel-content" class="flex-1 overflow-y-auto p-3 sm:p-4"></div>
+    </aside>
+  </main>
+
+  <!-- Custom Modal -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-cyan-400/30">
+      <h3 id="modal-title" class="text-base font-bold text-white mb-2">확인</h3>
+      <p id="modal-desc" class="text-sm text-slate-300 mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm text-slate-200 cursor-pointer">취소</button>
+        <button id="modal-confirm-btn" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-semibold text-white cursor-pointer">확인</button>
+      </div>
+    </div>
   </div>
+
+  <script>
+    // =========================================================
+    // 1. CATALOG DATABASE (All prices in KRW, Delivery 3~10 min)
+    // =========================================================
+    const TIER_INFO = {
+      normal:    { label: '일반',   color: 'text-slate-200 bg-slate-700/70 border-slate-500/40' },
+      rare:      { label: '고급',   color: 'text-sky-200 bg-sky-900/70 border-sky-400/50' },
+      legendary: { label: '최고급', color: 'text-amber-200 bg-amber-900/70 border-amber-400/50' }
+    };
+
+    const CATALOG = {
+      tanks: {
+        basic_tank: {
+          id: 'basic_tank', category: 'tanks', name: '베이직 30큐브 어항', tier: 'normal',
+          price: 15000, deliverySec: 180, capacity: 8, bgTheme: 'standard',
+          desc: '입문용 소형 어항 (최대 생물 8마리). 3분 배송.'
+        },
+        wide_tank: {
+          id: 'wide_tank', category: 'tanks', name: '와이드 60cm 수초 어항', tier: 'rare',
+          price: 32000, deliverySec: 360, capacity: 14, bgTheme: 'nature',
+          desc: '수초와 군영어에 좋은 넓은 어항 (최대 14마리). 6분 배송.'
+        },
+        premium_tank: {
+          id: 'premium_tank', category: 'tanks', name: '프리미엄 90cm 올디아망', tier: 'legendary',
+          price: 55000, deliverySec: 540, capacity: 22, bgTheme: 'crystal',
+          desc: '최상급 투명도와 넉넉한 크기 (최대 22마리). 9분 배송.'
+        }
+      },
+      creatures: {
+        guppy: {
+          id: 'guppy', category: 'creatures', name: '구피', type: 'fish', tier: 'normal',
+          price: 3000, deliverySec: 210, income: 25, tempMin: 23, tempMax: 28, phMin: 6.8, phMax: 7.8,
+          sensitivity: 0.35, speed: 0.95, size: 15, zone: 'top',
+          desc: '화려한 꼬리를 가진 초보자 추천 물고기. 3분 30초 배송.'
+        },
+        cherry_shrimp: {
+          id: 'cherry_shrimp', category: 'creatures', name: '체리새우', type: 'shrimp', tier: 'normal',
+          price: 2500, deliverySec: 240, income: 18, tempMin: 20, tempMax: 27, phMin: 6.5, phMax: 7.8,
+          sensitivity: 0.45, speed: 0.45, size: 9, zone: 'bottom',
+          desc: '붉은 빛이 매력적이며 이끼를 먹어주는 청소 새우. 4분 배송.'
+        },
+        neon_tetra: {
+          id: 'neon_tetra', category: 'creatures', name: '네온 테트라', type: 'fish', tier: 'rare',
+          price: 4500, deliverySec: 360, income: 40, tempMin: 22, tempMax: 27, phMin: 6.0, phMax: 7.5,
+          sensitivity: 0.42, speed: 1.1, size: 13, zone: 'mid',
+          desc: '파랑·빨강 발색이 눈부신 군영 열대어. 6분 배송.'
+        },
+        corydoras: {
+          id: 'corydoras', category: 'creatures', name: '코리도라스', type: 'fish', tier: 'rare',
+          price: 6500, deliverySec: 420, income: 55, tempMin: 22, tempMax: 26, phMin: 6.2, phMax: 7.4,
+          sensitivity: 0.5, speed: 0.65, size: 16, zone: 'bottom',
+          desc: '바닥을 누비며 잔여 먹이를 먹는 귀여운 물고기. 7분 배송.'
+        },
+        amano_shrimp: {
+          id: 'amano_shrimp', category: 'creatures', name: '야마토 새우', type: 'shrimp', tier: 'rare',
+          price: 5500, deliverySec: 420, income: 45, tempMin: 20, tempMax: 27, phMin: 6.5, phMax: 7.6,
+          sensitivity: 0.4, speed: 0.55, size: 11, zone: 'bottom',
+          desc: '강력한 이끼 제거 능력의 알뜰 일꾼 새우. 7분 배송.'
+        },
+        betta: {
+          id: 'betta', category: 'creatures', name: '베타 (하프문)', type: 'fish', tier: 'legendary',
+          price: 15000, deliverySec: 540, income: 130, tempMin: 24, tempMax: 28, phMin: 6.5, phMax: 7.5,
+          sensitivity: 0.6, speed: 0.55, size: 21, zone: 'top',
+          desc: '우아한 지느러미를 뽐내는 고급 관상어. 9분 배송.'
+        },
+        angelfish: {
+          id: 'angelfish', category: 'creatures', name: '엔젤피쉬', type: 'fish', tier: 'legendary',
+          price: 18000, deliverySec: 570, income: 160, tempMin: 24, tempMax: 29, phMin: 6.4, phMax: 7.4,
+          sensitivity: 0.65, speed: 0.5, size: 24, zone: 'mid',
+          desc: '삼각형 실루엣이 우아한 중대형 열대어. 9분 30초 배송.'
+        },
+        crs_shrimp: {
+          id: 'crs_shrimp', category: 'creatures', name: 'CRS 새우', type: 'shrimp', tier: 'legendary',
+          price: 20000, deliverySec: 600, income: 190, tempMin: 21, tempMax: 25, phMin: 6.0, phMax: 6.6,
+          sensitivity: 0.9, speed: 0.4, size: 10, zone: 'bottom',
+          desc: '붉은색과 흰색 줄무늬의 최고급 관상 새우. 10분 배송.'
+        },
+        discus: {
+          id: 'discus', category: 'creatures', name: '디스커스', type: 'fish', tier: 'legendary',
+          price: 38000, deliverySec: 600, income: 380, tempMin: 26, tempMax: 30, phMin: 6.0, phMax: 6.8,
+          sensitivity: 0.92, speed: 0.42, size: 28, zone: 'mid',
+          desc: '열대어의 황제. 수질·수온 관리가 필수! 10분 배송.'
+        }
+      },
+      substrates: {
+        silica_sand: {
+          id: 'silica_sand', category: 'substrates', name: '백규사 모래', tier: 'normal',
+          price: 4000, deliverySec: 210, colorTop: '#d6c7a9', colorBot: '#9e8e70', plantBuff: 2, stability: 0.05,
+          desc: '어항이 밝고 화사해 보이는 기본 규사. 3분 30초 배송.'
+        },
+        black_gravel: {
+          id: 'black_gravel', category: 'substrates', name: '흑사', tier: 'normal',
+          price: 6000, deliverySec: 270, colorTop: '#334155', colorBot: '#1e293b', plantBuff: 6, stability: 0.12,
+          desc: '생물의 발색을 돋보이게 해주는 어두운 바닥재. 4분 30초 배송.'
+        },
+        aquasoil: {
+          id: 'aquasoil', category: 'substrates', name: '영양 소일 (Aquasoil)', tier: 'rare',
+          price: 12000, deliverySec: 450, colorTop: '#4a3525', colorBot: '#2d1e14', plantBuff: 20, stability: 0.28,
+          desc: '약산성 수질 안정화와 수초 성장에 좋음. 7분 30초 배송.'
+        },
+        premium_soil: {
+          id: 'premium_soil', category: 'substrates', name: '최고급 아마존 소일', tier: 'legendary',
+          price: 22000, deliverySec: 600, colorTop: '#2b1e16', colorBot: '#17100c', plantBuff: 38, stability: 0.48,
+          desc: 'CRS 새우·디스커스 맞춤형 최상급 소일. 10분 배송.'
+        }
+      },
+      decors: {
+        small_rock: {
+          id: 'small_rock', category: 'decors', name: '자연 강돌', tier: 'normal',
+          price: 3000, deliverySec: 200, kind: 'rock', plantBuff: 0,
+          desc: '심플하고 자연스러운 포인트 돌. 3분 20초 배송.'
+        },
+        hygrophila: {
+          id: 'hygrophila', category: 'decors', name: '하이그로필라 (수초)', tier: 'normal',
+          price: 4500, deliverySec: 240, kind: 'plant', plantBuff: 12,
+          desc: '빠르게 자라며 수질을 정화하는 유경수초. 4분 배송.'
+        },
+        driftwood: {
+          id: 'driftwood', category: 'decors', name: '맹그로브 유목', tier: 'rare',
+          price: 9000, deliverySec: 420, kind: 'wood', plantBuff: 6,
+          desc: '은신처를 제공하고 pH를 살짝 낮춰줌. 7분 배송.'
+        },
+        anubias: {
+          id: 'anubias', category: 'decors', name: '아누비아스 (고급 수초)', tier: 'rare',
+          price: 11000, deliverySec: 480, kind: 'anubias', plantBuff: 20,
+          desc: '튼튼하고 고급스러운 음성수초. 8분 배송.'
+        },
+        dragon_stone: {
+          id: 'dragon_stone', category: 'decors', name: '용오석 (고급 수석)', tier: 'legendary',
+          price: 19000, deliverySec: 570, kind: 'dragon', plantBuff: 14,
+          desc: '웅장한 굴곡이 살아있는 레이아웃 수석. 9분 30초 배송.'
+        }
+      },
+      equipment: {
+        basic_food: {
+          id: 'basic_food', category: 'equipment', name: '기본 사료 (15회분)', tier: 'normal',
+          price: 2000, deliverySec: 180, kind: 'food', amount: 15, premium: false,
+          desc: '모든 물고기·새우가 먹는 기본 먹이. 3분 배송.'
+        },
+        premium_food: {
+          id: 'premium_food', category: 'equipment', name: '고급 브라인쉬림프 (20회분)', tier: 'rare',
+          price: 5500, deliverySec: 360, kind: 'food', amount: 20, premium: true,
+          desc: '영양 2배, 수질 오염이 적은 고급 먹이. 6분 배송.'
+        },
+        conditioner: {
+          id: 'conditioner', category: 'equipment', name: '수질 안정제 (1회분)', tier: 'normal',
+          price: 3000, deliverySec: 210, kind: 'conditioner', amount: 1,
+          desc: '즉시 수질 +45%, 암모니아 0으로 초기화. 3분 30초 배송.'
+        },
+        sponge_filter: {
+          id: 'sponge_filter', category: 'equipment', name: '스펀지 여과기', tier: 'normal',
+          price: 8000, deliverySec: 270, kind: 'filter', power: 1,
+          desc: '어항 수질 저하 속도를 35% 줄여줌. 4분 30초 배송.'
+        },
+        canister_filter: {
+          id: 'canister_filter', category: 'equipment', name: '외부 여과기 (프리미엄)', tier: 'legendary',
+          price: 24000, deliverySec: 570, kind: 'filter', power: 2,
+          desc: '강력한 여과력으로 수질 저하 70% 감소. 9분 30초 배송.'
+        },
+        heater: {
+          id: 'heater', category: 'equipment', name: '정밀 온도 히터', tier: 'rare',
+          price: 10000, deliverySec: 390, kind: 'heater',
+          desc: '어항 수온을 목표 온도로 빠르게 유지. 6분 30초 배송.'
+        }
+      },
+      expand: {
+        slot_expand: {
+          id: 'slot_expand', category: 'expand', name: '어항 공간 확장권 (+1슬롯)', tier: 'rare',
+          price: 25000, deliverySec: 300,
+          desc: '3번 또는 4번 어항 슬롯을 추가로 개방합니다 (최대 4개). 5분 배송.'
+        }
+      }
+    };
+
+    function getItemById(cat, id) {
+      return CATALOG[cat]?.[id] || null;
+    }
+
+    // =========================================================
+    // 2. GAME STATE & LOCALSTORAGE (endTime based deliveries)
+    // =========================================================
+    const SAVE_KEY = 'aqua_life_v2_state';
+
+    function createDefaultState() {
+      return {
+        money: 100000,
+        unlockedSlots: 2, // starts with 2 slots, max 4
+        activeSlot: 0,    // 0 ~ 3
+        gameMinutes: 540, // Day 1 09:00
+        tanks: [null, null, null, null], // Each slot holds a tank object or null
+        deliveries: [],   // { uid, category, itemId, name, tier, totalSec, startTime, endTime }
+        warehouse: {
+          tanks: [],      // array of tank itemIds
+          creatures: [],  // array of creature itemIds
+          substrates: [], // array of substrate itemIds
+          decors: [],     // array of decor itemIds
+          equipment: [],  // array of equipment itemIds (filter, heater)
+          basicFood: 0,
+          premiumFood: 0,
+          conditioners: 0
+        },
+        activeTab: 'shop',
+        shopCat: 'tanks'
+      };
+    }
+
+    function createTankObj(tankId, slotIdx) {
+      const meta = CATALOG.tanks[tankId];
+      return {
+        tankId,
+        name: `${slotIdx + 1}번 어항 (${meta.name.split(' ')[0]})`,
+        capacity: meta.capacity,
+        waterQuality: 100,
+        temperature: 25.0,
+        targetTemp: 25.0,
+        ph: 7.0,
+        ammonia: 0.0,
+        algae: 0,
+        lightOn: true,
+        substrate: null,
+        filterLevel: 0, // 0 none, 1 sponge, 2 canister
+        hasHeater: false,
+        placedDecor: [], // { uid, id, x }
+        creatures: []    // { uid, speciesId, health, hunger, stress, alive, x, y, vx, vy, phase }
+      };
+    }
+
+    function spawnCreatureObj(speciesId) {
+      const sp = CATALOG.creatures[speciesId];
+      let y = 0.45;
+      if (sp.zone === 'top') y = 0.22 + Math.random() * 0.16;
+      else if (sp.zone === 'mid') y = 0.36 + Math.random() * 0.26;
+      else y = 0.74 + Math.random() * 0.09;
+      return {
+        uid: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        speciesId,
+        health: 100,
+        hunger: 88,
+        stress: 5,
+        alive: true,
+        x: 0.16 + Math.random() * 0.68,
+        y,
+        vx: (Math.random() < 0.5 ? -1 : 1) * (0.04 + Math.random() * 0.04) * sp.speed,
+        vy: 0,
+        phase: Math.random() * Math.PI * 2
+      };
+    }
+
+    let state = loadState();
+    let foods = [];   // visual falling food for active tank
+    let bubbles = []; // visual bubbles
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...createDefaultState(),
+          ...parsed,
+          warehouse: { ...createDefaultState().warehouse, ...(parsed.warehouse || {}) }
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function formatMoney(n) {
+      return Math.floor(n).toLocaleString('ko-KR');
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function formatClock(totalMin) {
+      const day = Math.floor(totalMin / 1440) + 1;
+      const hm = totalMin % 1440;
+      const hh = Math.floor(hm / 60);
+      const mm = Math.floor(hm % 60);
+      return `Day ${day} · ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    }
+
+    // =========================================================
+    // 3. TOAST & MODAL
+    // =========================================================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const styles = {
+        info: 'border-cyan-400/50 bg-slate-900/95 text-cyan-100',
+        success: 'border-emerald-400/50 bg-slate-900/95 text-emerald-200',
+        warn: 'border-amber-400/50 bg-slate-900/95 text-amber-200',
+        danger: 'border-rose-400/60 bg-rose-950/95 text-rose-100'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-anim pointer-events-auto border rounded-xl px-3.5 py-2.5 text-xs shadow-xl backdrop-blur-md ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    let modalCb = null;
+    function openModal(title, desc, cb) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      modalCb = cb;
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+    function closeModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+      modalCb = null;
+    }
+    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+      if (modalCb) modalCb();
+      closeModal();
+    });
+
+    function confirmReset() {
+      openModal('게임 초기화', '자금, 어항 1~4, 창고, 진행 중인 배송이 모두 초기화됩니다. 계속할까요?', () => {
+        localStorage.removeItem(SAVE_KEY);
+        state = createDefaultState();
+        foods = [];
+        updateUI();
+        renderPanel();
+        showToast('빈 방에서 새로 시작합니다! (100,000원 지급)', 'info');
+      });
+    }
+
+    // =========================================================
+    // 4. SHOP & DELIVERY SYSTEM (5~10 min realistic countdown)
+    // =========================================================
+    function buyItem(category, itemId) {
+      const item = getItemById(category, itemId);
+      if (!item) return;
+
+      if (category === 'expand') {
+        const pendingExpand = state.deliveries.filter(d => d.category === 'expand').length;
+        if (state.unlockedSlots + pendingExpand >= 4) {
+          showToast('이미 최대 어항 슬롯(4개)을 해금했거나 배송 중입니다.', 'warn');
+          return;
+        }
+      }
+      if (state.money < item.price) {
+        showToast('보유 자금이 부족합니다! 💰', 'danger');
+        return;
+      }
+
+      state.money -= item.price;
+      const now = Date.now();
+      state.deliveries.push({
+        uid: 'del_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        category,
+        itemId,
+        name: item.name,
+        tier: item.tier,
+        totalSec: item.deliverySec,
+        startTime: now,
+        endTime: now + item.deliverySec * 1000
+      });
+
+      showToast(`📦 [${item.name}] 주문 완료! 예상 도착: ${formatMMSS(item.deliverySec)}`, 'success');
+      updateUI();
+      renderPanel();
+      saveState();
+    }
+
+    function claimDelivery(uid) {
+      const idx = state.deliveries.findIndex(d => d.uid === uid);
+      if (idx === -1) return;
+      const d = state.deliveries[idx];
+      if (Date.now() < d.endTime) {
+        showToast('아직 배송 중인 택배입니다.', 'warn');
+        return;
+      }
+
+      state.deliveries.splice(idx, 1);
+
+      if (d.category === 'tanks') {
+        state.warehouse.tanks.push(d.itemId);
+      } else if (d.category === 'creatures') {
+        state.warehouse.creatures.push(d.itemId);
+      } else if (d.category === 'substrates') {
+        state.warehouse.substrates.push(d.itemId);
+      } else if (d.category === 'decors') {
+        state.warehouse.decors.push(d.itemId);
+      } else if (d.category === 'equipment') {
+        const eq = CATALOG.equipment[d.itemId];
+        if (eq.kind === 'food') {
+          if (eq.premium) state.warehouse.premiumFood += eq.amount;
+          else state.warehouse.basicFood += eq.amount;
+        } else if (eq.kind === 'conditioner') {
+          state.warehouse.conditioners += eq.amount;
+        } else {
+          state.warehouse.equipment.push(d.itemId);
+        }
+      } else if (d.category === 'expand') {
+        if (state.unlockedSlots < 4) state.unlockedSlots += 1;
+        showToast(`🎉 어항 슬롯 확장 완료! 이제 ${state.unlockedSlots}개까지 사용 가능합니다.`, 'success');
+        updateUI();
+        renderPanel();
+        saveState();
+        return;
+      }
+
+      showToast(`✅ [${d.name}] 수령 완료! 창고에 보관되었습니다.`, 'success');
+      updateUI();
+      renderPanel();
+      saveState();
+    }
+
+    function claimAllReady() {
+      const ready = state.deliveries.filter(d => Date.now() >= d.endTime);
+      if (ready.length === 0) return;
+      ready.forEach(d => claimDelivery(d.uid));
+    }
+
+    // Test / Convenience Acceleration
+    function speedUpDeliveries(seconds) {
+      if (state.deliveries.length === 0) return;
+      state.deliveries.forEach(d => {
+        d.endTime = Math.max(Date.now() - 100, d.endTime - seconds * 1000);
+      });
+      showToast(`⏱ 테스트 가속: 모든 택배 ${seconds >= 9999 ? '즉시 도착' : '+1분 단축'}!`, 'info');
+      updateUI();
+      renderPanel();
+      saveState();
+    }
+
+    // =========================================================
+    // 5. WAREHOUSE & TANK PLACEMENT
+    // =========================================================
+    function getActiveTank() {
+      return state.tanks[state.activeSlot] || null;
+    }
+
+    function selectSlot(idx) {
+      state.activeSlot = idx;
+      foods = [];
+      updateUI();
+      renderPanel();
+    }
+
+    function installTankFromWarehouse(idx) {
+      if (state.activeSlot >= state.unlockedSlots) {
+        showToast('잠긴 슬롯입니다. 먼저 공간 확장권을 구매하세요!', 'warn');
+        return;
+      }
+      if (state.tanks[state.activeSlot]) {
+        showToast('현재 슬롯에 이미 어항이 설치되어 있습니다.', 'warn');
+        return;
+      }
+      const tankId = state.warehouse.tanks[idx];
+      if (!tankId) return;
+      state.warehouse.tanks.splice(idx, 1);
+      state.tanks[state.activeSlot] = createTankObj(tankId, state.activeSlot);
+      showToast(`🏺 ${state.activeSlot + 1}번 슬롯에 어항을 설치했습니다!`, 'success');
+      updateUI();
+      renderPanel();
+      saveState();
+    }
+
+    function applySubstrateFromWarehouse(idx) {
+      const tank = getActiveTank();
+      if (!tank) { showToast('먼저 어항을 선택하거나 설치하세요.', 'warn'); return; }
+      const subId = state.warehouse.substrates[idx];
+      if (!subId) return;
+      state.warehouse.substrates.splice(idx, 1);
+      if (tank.substrate) state.warehouse.substrates.push(tank.substrate);
+      tank.substrate = subId;
+      showToast(`🪨 [${CATALOG.substrates[subId].name}] 바닥재를 깔았습니다.`, 'success');
+      updateUI();
+      renderPanel();
+      saveState();
+    }
+
+    function placeDecorFromWarehouse(idx) {
+      const tank = getActiveTank();
+      if (!tank) { showToast('먼저 어항을 설치하세요.', 'warn'); return; }
+      const decorId = state.warehouse.decors[idx];
+      if (!decorId) return;
+      state.warehouse.decors.splice(idx, 1);
+      tank.placedDecor.push({
+        uid: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        id: decorId,
+        x: 0.14 + Math.random() * 0.72
+      });
+      showToast(`🌿 [${CATALOG.decors[decorId].name}]을(를) 배치했습니다.`, 'success');
+      updateUI();
+      renderPanel();
+      saveState();
+    }
+
+    function removeDecorToWarehouse(uid) {
+      const tank = getActiveTank();
+      if (!tank) return;
+      const idx = tank.placedDecor.findIndex(d => d.uid === uid);
+      if (idx === -1) return;
+      const [removed] = tank.placedDecor.splice(idx, 1);
+      state.warehouse.decors.push(removed.id);
+      showToast(`꾸미기 용품을 창고로 회수했습니다.`, 'info');
+      updateUI();
+      renderPanel();
+      saveState();
+    }
+
+    function equipFromWarehouse(idx) {
+      const tank = getActiveTank();
+      if (!tank) { showToast('먼저 어항을 설치하세요.', 'warn'); return; }
+      const eqId = state.warehouse.equipment[idx];
+      const eq = CATALOG.equipment[eqId];
+      if (!eq) return;
+
+      if (eq.kind === 'filter') {
+        if (tank.filterLevel >= eq.power) {
+          showToast('이미 같거나 더 좋은 여과기가 장착되어 있습니다.', 'warn');
+          return;
+        }
+        state.warehouse.equipment.splice(idx, 1);
+        tank.filterLevel = eq.power;
+        showToast(`⚙️ [${eq.name}] 장착 완료!`, 'success');
+      } else if (eq.kind === 'heater') {
+        if (tank.hasHeater) {
+          showToast('이미 히터가 장착되어 있습니다.', 'warn');
+          return;
+        }
+        state.warehouse.equipment.splice(idx, 1);
+        tank.hasHeater = true;
+        showToast(`🌡️ [${eq.name}] 장착 완료!`, 'success');
+      }
+      updateUI();
+      renderPanel();
+      saveState();
+    }
+
+    function releaseCreatureFromWarehouse(idx) {
+      const tank = getActiveTank();
+      if (!tank) { showToast('먼저 어항을 설치하세요!', 'warn'); return; }
+      const aliveCount = tank.creatures.filter(c => c.alive).length;
+      if (aliveCount >= tank.capacity) {
+        showToast(`이 어항의 최대 수용량(${tank.capacity}마리)에 도달했습니다.`, 'warn');
+        return;
+      }
+      const spId = state.warehouse.creatures[idx];
+      if (!spId) return;
+      state.warehouse.creatures.splice(idx, 1);
+      tank.creatures.push(spawnCreatureObj(spId));
+      showToast(`🐟 [${CATALOG.creatures[spId].name}]을(를) ${state.activeSlot + 1}번 어항에 입수했습니다!`, 'success');
+      updateUI();
+      renderPanel();
+      saveState();
+    }
+
+    function moveCreatureToWarehouse(uid) {
+      const tank = getActiveTank();
+      if (!tank) return;
+      const idx = tank.creatures.findIndex(c => c.uid === uid);
+      if (idx === -1) return;
+      const c = tank.creatures[idx];
+      if (!c.alive) { cleanTank(); return; }
+      tank.creatures.splice(idx, 1);
+      state.warehouse.creatures.push(c.speciesId);
+      showToast(`생물을 창고로 이동했습니다. 다른 어항에 입수할 수 있어요.`, 'info');
+      updateUI();
+      renderPanel();
+      saveState();
+    }
+
+    // =========================================================
+    // 6. TANK CARE ACTIONS
+    // =========================================================
+    function feedTank() {
+      const tank = getActiveTank();
+      if (!tank) { showToast('먼저 어항을 설치하세요.', 'warn'); return; }
+      const alive = tank.creatures.filter(c => c.alive);
+      if (alive.length === 0) { showToast('밥을 줄 생물이 없습니다.', 'warn'); return; }
+
+      let isPremium = false;
+      if (state.warehouse.premiumFood > 0) {
+        state.warehouse.premiumFood -= 1;
+        isPremium = true;
+      } else if (state.warehouse.basicFood > 0) {
+        state.warehouse.basicFood -= 1;
+      } else {
+        showToast('먹이가 없습니다! 상점에서 사료를 구매해 주세요.', 'danger');
+        return;
+      }
+
+      const pellets = Math.min(18, Math.max(5, alive.length * 2));
+      for (let i = 0; i < pellets; i++) {
+        foods.push({
+          x: 0.18 + Math.random() * 0.64,
+          y: 0.06 + Math.random() * 0.04,
+          vy: 0.025 + Math.random() * 0.02,
+          premium: isPremium
+        });
+      }
+      tank.waterQuality = Math.max(0, tank.waterQuality - (isPremium ? 0.4 : 1.4));
+      showToast(isPremium ? '고급 브라인쉬림프를 급여했습니다! 🦐' : '기본 사료를 주었습니다.', 'success');
+      updateUI();
+      saveState();
+    }
+
+    function waterChange() {
+      const tank = getActiveTank();
+      if (!tank) return;
+      tank.waterQuality = Math.min(100, tank.waterQuality + 30);
+      tank.ammonia = Math.max(0, tank.ammonia - 0.5);
+      tank.algae = Math.max(0, tank.algae - 8);
+      showToast('환수 완료! 수질이 맑아졌습니다. 💧', 'success');
+      updateUI();
+      if (state.activeTab === 'info') renderPanel();
+      saveState();
+    }
+
+    function cleanTank() {
+      const tank = getActiveTank();
+      if (!tank) return;
+      const deadBefore = tank.creatures.filter(c => !c.alive).length;
+      tank.creatures = tank.creatures.filter(c => c.alive);
+      tank.algae = Math.max(0, tank.algae - 50);
+      foods = [];
+      if (deadBefore > 0) {
+        tank.waterQuality = Math.min(100, tank.waterQuality + 12);
+        showToast(`청소 완료! 폐사 생물 ${deadBefore}마리를 건져냈습니다.`, 'info');
+      } else {
+        tank.waterQuality = Math.min(100, tank.waterQuality + 5);
+        showToast('어항 유리벽 이끼를 깨끗이 닦았습니다! 🧽', 'success');
+      }
+      updateUI();
+      if (state.activeTab === 'info') renderPanel();
+      saveState();
+    }
+
+    function useConditioner() {
+      const tank = getActiveTank();
+      if (!tank) return;
+      if (state.warehouse.conditioners <= 0) {
+        showToast('보유한 수질 안정제가 없습니다.', 'warn');
+        return;
+      }
+      state.warehouse.conditioners -= 1;
+      tank.waterQuality = Math.min(100, tank.waterQuality + 45);
+      tank.ammonia = 0;
+      showToast('수질 안정제를 투입했습니다! 수질이 빠르게 회복되었습니다.', 'success');
+      updateUI();
+      if (state.activeTab === 'info') renderPanel();
+      saveState();
+    }
+
+    function toggleLight() {
+      const tank = getActiveTank();
+      if (!tank) return;
+      tank.lightOn = !tank.lightOn;
+      updateUI();
+      saveState();
+    }
+
+    function setTargetTemp(val) {
+      const tank = getActiveTank();
+      if (!tank) return;
+      tank.targetTemp = parseFloat(val);
+      updateUI();
+      saveState();
+    }
+
+    function getTankPlantBuff(tank) {
+      if (!tank) return 0;
+      let buff = tank.substrate ? (CATALOG.substrates[tank.substrate]?.plantBuff || 0) : 0;
+      tank.placedDecor.forEach(d => {
+        buff += CATALOG.decors[d.id]?.plantBuff || 0;
+      });
+      if (!tank.lightOn) buff = Math.round(buff * 0.45);
+      return buff;
+    }
+
+    function getTotalIncomePerSec() {
+      let total = 0;
+      state.tanks.forEach(tank => {
+        if (!tank) return;
+        let tSum = 0;
+        tank.creatures.forEach(c => {
+          if (!c.alive) return;
+          const sp = CATALOG.creatures[c.speciesId];
+          tSum += sp.income * (c.health / 100) * 0.25;
+        });
+        const qMult = tank.waterQuality >= 80 ? 1.2 : tank.waterQuality >= 50 ? 1.0 : 0.55;
+        total += tSum * qMult;
+      });
+      return Math.round(total);
+    }
+
+    // =========================================================
+    // 7. SIMULATION TICK (1 second)
+    // =========================================================
+    function simulationTick() {
+      state.gameMinutes += 1;
+      state.money += getTotalIncomePerSec();
+
+      // Update each installed tank independently
+      state.tanks.forEach((tank, slotIdx) => {
+        if (!tank) return;
+        const alive = tank.creatures.filter(c => c.alive);
+        const deadCount = tank.creatures.length - alive.length;
+        const plantBuff = getTankPlantBuff(tank);
+        const shrimpCleaners = alive.filter(c => c.speciesId === 'amano_shrimp' || c.speciesId === 'cherry_shrimp').length;
+
+        // Temp drift toward targetTemp (faster with heater)
+        const ambientTemp = 23.0;
+        const target = tank.hasHeater ? tank.targetTemp : ambientTemp;
+        const rate = tank.hasHeater ? 0.35 : 0.08;
+        tank.temperature += (target - tank.temperature) * rate;
+
+        // Water quality & ammonia
+        const filterMult = tank.filterLevel === 2 ? 0.3 : tank.filterLevel === 1 ? 0.65 : 1.0;
+        const soilStab = tank.substrate ? (CATALOG.substrates[tank.substrate]?.stability || 0) : 0;
+        const degrade = (alive.length * 0.16 + deadCount * 2.0) * filterMult * (1 - soilStab * 0.45);
+        tank.waterQuality = Math.max(0, Math.min(100, tank.waterQuality - degrade + plantBuff * 0.015));
+
+        // Algae
+        const algaeDelta = (tank.lightOn ? 0.3 : -0.1) - shrimpCleaners * 0.14 - plantBuff * 0.005;
+        tank.algae = Math.max(0, Math.min(100, tank.algae + algaeDelta));
+
+        if (tank.waterQuality < 60 || deadCount > 0) {
+          tank.ammonia = Math.min(5.0, tank.ammonia + (60 - tank.waterQuality) * 0.003 + deadCount * 0.15);
+        } else {
+          tank.ammonia = Math.max(0, tank.ammonia - 0.05);
+        }
+
+        // pH
+        let targetPh = 7.2;
+        if (tank.substrate === 'aquasoil') targetPh = 6.5;
+        else if (tank.substrate === 'premium_soil') targetPh = 6.2;
+        targetPh -= tank.placedDecor.filter(d => d.id === 'driftwood').length * 0.1;
+        tank.ph += (targetPh - tank.ph) * 0.12;
+
+        // Creatures AI stats
+        tank.creatures.forEach(c => {
+          if (!c.alive) return;
+          const sp = CATALOG.creatures[c.speciesId];
+          c.hunger = Math.max(0, c.hunger - 0.35);
+
+          let stress = 0;
+          if (tank.waterQuality < 55) stress += (55 - tank.waterQuality) * 0.12;
+          if (tank.temperature < sp.tempMin || tank.temperature > sp.tempMax) stress += 3.5;
+          if (tank.ph < sp.phMin || tank.ph > sp.phMax) stress += 2.0;
+          if (c.hunger < 20) stress += 2.8;
+          if (tank.ammonia > 1.0) stress += tank.ammonia * 1.6;
+
+          const targetStress = Math.min(100, stress * (0.6 + sp.sensitivity));
+          c.stress += (targetStress - c.stress) * 0.22;
+
+          if (c.stress > 40 || c.hunger < 10) {
+            c.health = Math.max(0, c.health - (c.stress > 65 ? 2.2 : 0.9));
+          } else if (tank.waterQuality > 75 && c.hunger > 40) {
+            c.health = Math.min(100, c.health + 0.7);
+          }
+
+          if (c.health <= 0) {
+            c.alive = false;
+            showToast(`😢 ${slotIdx + 1}번 어항의 [${sp.name}]이(가) 폐사했습니다!`, 'danger');
+          }
+        });
+      });
+
+      // Re-render delivery countdown if active
+      if (state.activeTab === 'delivery') renderPanel();
+      if (state.activeTab === 'info') renderPanel();
+      updateUI();
+      saveState();
+    }
+
+    // =========================================================
+    // 8. UI RENDERING
+    // =========================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('tab-active', b.dataset.tab === tab));
+      renderPanel();
+    }
+
+    function setShopCat(cat) {
+      state.shopCat = cat;
+      renderPanel();
+    }
+
+    function updateUI() {
+      const installedCount = state.tanks.filter(t => t !== null).length;
+      document.getElementById('hud-money').textContent = formatMoney(state.money);
+      document.getElementById('hud-slots').textContent = `${installedCount} / ${state.unlockedSlots}`;
+      document.getElementById('hud-clock').textContent = formatClock(state.gameMinutes);
+      document.getElementById('hud-delivery').textContent = state.deliveries.length;
+
+      const delBadge = document.getElementById('tab-delivery-badge');
+      const readyCount = state.deliveries.filter(d => Date.now() >= d.endTime).length;
+      if (state.deliveries.length > 0) {
+        delBadge.classList.remove('hidden');
+        delBadge.textContent = readyCount > 0 ? `${readyCount}!` : state.deliveries.length;
+        delBadge.className = `ml-1 text-[10px] px-1.5 py-0.2 rounded-full font-bold ${readyCount > 0 ? 'bg-emerald-500 text-slate-950' : 'bg-violet-500 text-white'}`;
+      } else {
+        delBadge.classList.add('hidden');
+      }
+
+      // Render 4 tank slots bar
+      const slotsBar = document.getElementById('tank-slots-bar');
+      slotsBar.innerHTML = [0, 1, 2, 3].map(i => {
+        const locked = i >= state.unlockedSlots;
+        const tank = state.tanks[i];
+        const isActive = state.activeSlot === i;
+        const deadCount = tank ? tank.creatures.filter(c => !c.alive).length : 0;
+        return `
+          <button onclick="selectSlot(${i})" class="glass-panel rounded-xl p-2 text-left border transition cursor-pointer ${isActive ? 'slot-active' : 'border-cyan-500/15 hover:border-cyan-400/40'} ${locked ? 'opacity-65' : ''}">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>${locked ? '🔒' : tank ? '🏺' : '➕'} 어항 ${i + 1}</span>
+              ${deadCount > 0 ? `<span class="text-[10px] text-rose-400">⚠️${deadCount}</span>` : ''}
+            </div>
+            <div class="text-[10px] text-slate-400 truncate mt-0.5">
+              ${locked ? '공간 확장권 필요' : tank ? `생물 ${tank.creatures.filter(c => c.alive).length}/${tank.capacity} · 수질 ${Math.round(tank.waterQuality)}%` : '빈 슬롯 (설치 가능)'}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Active Tank Overlay
+      const tank = getActiveTank();
+      const emptyOverlay = document.getElementById('tank-empty-overlay');
+      const badges = document.getElementById('tank-badges');
+      const subBadge = document.getElementById('badge-substrate');
+      const countBadge = document.getElementById('badge-creature-count');
+
+      if (!tank) {
+        emptyOverlay.classList.remove('hidden');
+        badges.classList.add('hidden');
+        subBadge.classList.add('hidden');
+        countBadge.classList.add('hidden');
+
+        const isLocked = state.activeSlot >= state.unlockedSlots;
+        document.getElementById('empty-icon').textContent = isLocked ? '🔒' : '🫙';
+        document.getElementById('empty-title').textContent = isLocked ? `${state.activeSlot + 1}번 어항 슬롯 (잠김)` : `${state.activeSlot + 1}번 어항 슬롯 (비어 있음)`;
+        document.getElementById('empty-desc').textContent = isLocked
+          ? '상점 [공간확장]에서 확장권을 구매하고 배송받으면 이 슬롯이 열립니다!'
+          : '상점에서 어항을 주문해 배송받거나, 창고에 있는 어항을 설치해 물고기를 키워보세요.';
+        document.getElementById('empty-actions').innerHTML = isLocked
+          ? `<button onclick="setShopCat('expand'); switchTab('shop')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer">공간 확장권 사러가기</button>`
+          : `
+            <button onclick="setShopCat('tanks'); switchTab('shop')" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold cursor-pointer">어항 주문하기</button>
+            <button onclick="switchTab('warehouse')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold cursor-pointer">창고 확인 (${state.warehouse.tanks.length}개)</button>
+          `;
+      } else {
+        emptyOverlay.classList.add('hidden');
+        badges.classList.remove('hidden');
+        subBadge.classList.remove('hidden');
+        countBadge.classList.remove('hidden');
+
+        document.getElementById('badge-tank-name').textContent = tank.name;
+        document.getElementById('badge-light').textContent = tank.lightOn ? '💡 ON' : '🌙 OFF';
+        document.getElementById('badge-temp').textContent = `${tank.temperature.toFixed(1)}°C`;
+        document.getElementById('badge-quality').textContent = `수질 ${Math.round(tank.waterQuality)}%`;
+        document.getElementById('badge-ph').textContent = `pH ${tank.ph.toFixed(1)}`;
+        document.getElementById('dead-alert').classList.toggle('hidden', tank.creatures.filter(c => !c.alive).length === 0);
+        document.getElementById('badge-substrate').textContent = `바닥재: ${tank.substrate ? CATALOG.substrates[tank.substrate].name : '없음'}`;
+        document.getElementById('badge-creature-count').textContent = `생물: ${tank.creatures.filter(c => c.alive).length} / ${tank.capacity}`;
+
+        document.getElementById('btn-light-icon').textContent = tank.lightOn ? '💡' : '🌙';
+        document.getElementById('btn-light-text').textContent = tank.lightOn ? 'ON' : 'OFF';
+      }
+
+      const totalFood = state.warehouse.basicFood + state.warehouse.premiumFood;
+      document.getElementById('food-label').textContent = `보유: ${totalFood}회`;
+      document.getElementById('stat-plant').textContent = `+${getTankPlantBuff(tank)}%`;
+      document.getElementById('stat-filter').textContent = tank ? (tank.filterLevel === 2 ? '외부여과기' : tank.filterLevel === 1 ? '스펀지' : '없음') : '없음';
+      document.getElementById('stat-income').textContent = `+${formatMoney(getTotalIncomePerSec())}원/초`;
+    }
+
+    function renderPanel() {
+      const el = document.getElementById('panel-content');
+      if (state.activeTab === 'shop') {
+        const cats = [
+          { id: 'tanks', label: '어항' },
+          { id: 'creatures', label: '생물' },
+          { id: 'substrates', label: '바닥재' },
+          { id: 'decors', label: '수초·유목' },
+          { id: 'equipment', label: '장비·먹이' },
+          { id: 'expand', label: '공간확장' }
+        ];
+        const items = Object.values(CATALOG[state.shopCat] || {});
+        el.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex flex-wrap gap-1.5">
+              ${cats.map(c => `
+                <button onclick="setShopCat('${c.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${state.shopCat === c.id ? 'bg-cyan-500/25 border-cyan-400/60 text-cyan-200' : 'bg-slate-900/50 border-slate-700/50 text-slate-400 hover:text-white'}">
+                  ${c.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="text-[11px] text-amber-200/85 bg-amber-500/10 border border-amber-400/20 rounded-xl px-3 py-2">
+              🚚 모든 상품은 <strong>실제 택배 배송(3분~10분)</strong>으로 도착합니다. 좋은 상품일수록 배송이 더 오래 걸립니다!
+            </div>
+
+            <div class="space-y-2">
+              ${items.map(item => {
+                const t = TIER_INFO[item.tier];
+                return `
+                  <div class="bg-slate-900/65 rounded-xl p-3 border border-cyan-500/10 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-xs font-bold text-white">${item.name}</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded border ${t.color}">${t.label} · ${formatMMSS(item.deliverySec)}</span>
+                      </div>
+                      <p class="text-[11px] text-slate-400 mt-1">${item.desc}</p>
+                    </div>
+                    <button onclick="buyItem('${item.category}', '${item.id}')" class="shrink-0 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer transition">
+                      ${formatMoney(item.price)}원
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'delivery') {
+        const now = Date.now();
+        const readyCount = state.deliveries.filter(d => now >= d.endTime).length;
+        el.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-violet-200">📦 배송 현황 (${state.deliveries.length}건)</h2>
+              <div class="flex items-center gap-1.5">
+                <button onclick="speedUpDeliveries(60)" class="text-[10px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600/50 cursor-pointer" title="테스트용 가속">⏱ +1분</button>
+                <button onclick="speedUpDeliveries(99999)" class="text-[10px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-violet-700 text-violet-200 border border-violet-500/40 cursor-pointer" title="테스트용 즉시 도착">⚡ 전체도착</button>
+              </div>
+            </div>
+
+            ${readyCount > 0 ? `
+              <button onclick="claimAllReady()" class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer shadow-lg">
+                ✅ 도착 완료 택배 ${readyCount}건 일괄 수령하기
+              </button>
+            ` : ''}
+
+            ${state.deliveries.length === 0
+              ? `<div class="text-center py-12 text-slate-400 text-xs">
+                  <div class="text-3xl mb-2">📭</div>
+                  배송 중인 택배가 없습니다.<br/>상점에서 어항과 물고기를 주문해 보세요!
+                </div>`
+              : `<div class="space-y-2">
+                  ${state.deliveries.map(d => {
+                    const remSec = Math.max(0, (d.endTime - now) / 1000);
+                    const pct = Math.max(0, Math.min(100, ((d.totalSec - remSec) / d.totalSec) * 100));
+                    const isReady = remSec <= 0;
+                    const t = TIER_INFO[d.tier];
+                    return `
+                      <div class="bg-slate-900/75 rounded-xl p-3 border ${isReady ? 'border-emerald-400/60 ready-glow' : 'border-violet-400/20'}">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                          <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="text-xs font-bold text-white truncate">${d.name}</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded border ${t.color}">${t.label}</span>
+                          </div>
+                          ${isReady
+                            ? `<button onclick="claimDelivery('${d.uid}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold cursor-pointer">수령하기</button>`
+                            : `<span class="shrink-0 text-xs font-mono font-bold text-violet-300">${formatMMSS(remSec)}</span>`
+                          }
+                        </div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                          <div class="h-full transition-all duration-300 ${isReady ? 'bg-emerald-400' : 'bg-gradient-to-r from-violet-500 to-cyan-400'}" style="width:${pct}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>`
+            }
+          </div>
+        `;
+      } else if (state.activeTab === 'warehouse') {
+        const w = state.warehouse;
+        const tank = getActiveTank();
+        el.innerHTML = `
+          <div class="space-y-4 text-xs">
+            <div class="bg-cyan-500/10 border border-cyan-400/25 rounded-xl px-3 py-2 text-cyan-200">
+              현재 선택 슬롯: <strong>${state.activeSlot + 1}번 어항</strong> ${tank ? '(설치됨)' : '(비어 있음)'}
+            </div>
+
+            <!-- Tanks -->
+            <div>
+              <h3 class="font-bold text-white mb-1.5">🏺 보유 어항 (${w.tanks.length})</h3>
+              ${w.tanks.length === 0 ? `<div class="text-slate-500 bg-slate-900/40 rounded-lg p-2.5">보유한 어항이 없습니다.</div>`
+                : `<div class="space-y-1.5">${w.tanks.map((id, idx) => `
+                  <div class="flex items-center justify-between bg-slate-900/65 p-2 rounded-xl border border-slate-700/40">
+                    <span>${CATALOG.tanks[id].name}</span>
+                    <button onclick="installTankFromWarehouse(${idx})" class="px-2.5 py-1 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold cursor-pointer">현재 슬롯 설치</button>
+                  </div>`).join('')}</div>`}
+            </div>
+
+            <!-- Creatures -->
+            <div>
+              <h3 class="font-bold text-sky-200 mb-1.5">🐟 보유 생물 (${w.creatures.length})</h3>
+              ${w.creatures.length === 0 ? `<div class="text-slate-500 bg-slate-900/40 rounded-lg p-2.5">보유한 물고기·새우가 없습니다.</div>`
+                : `<div class="space-y-1.5">${w.creatures.map((id, idx) => `
+                  <div class="flex items-center justify-between bg-slate-900/65 p-2 rounded-xl border border-slate-700/40">
+                    <span>${CATALOG.creatures[id].name}</span>
+                    <button onclick="releaseCreatureFromWarehouse(${idx})" class="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold cursor-pointer">입수하기</button>
+                  </div>`).join('')}</div>`}
+            </div>
+
+            <!-- Substrates -->
+            <div>
+              <h3 class="font-bold text-amber-200 mb-1.5">🪨 보유 바닥재 (${w.substrates.length})</h3>
+              ${w.substrates.length === 0 ? `<div class="text-slate-500 bg-slate-900/40 rounded-lg p-2.5">보유한 바닥재가 없습니다.</div>`
+                : `<div class="space-y-1.5">${w.substrates.map((id, idx) => `
+                  <div class="flex items-center justify-between bg-slate-900/65 p-2 rounded-xl border border-slate-700/40">
+                    <span>${CATALOG.substrates[id].name}</span>
+                    <button onclick="applySubstrateFromWarehouse(${idx})" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer">바닥재 깔기</button>
+                  </div>`).join('')}</div>`}
+            </div>
+
+            <!-- Decors -->
+            <div>
+              <h3 class="font-bold text-emerald-200 mb-1.5">🌿 보유 수초·유목·수석 (${w.decors.length})</h3>
+              ${w.decors.length === 0 ? `<div class="text-slate-500 bg-slate-900/40 rounded-lg p-2.5">보유한 꾸미기 용품이 없습니다.</div>`
+                : `<div class="space-y-1.5">${w.decors.map((id, idx) => `
+                  <div class="flex items-center justify-between bg-slate-900/65 p-2 rounded-xl border border-slate-700/40">
+                    <span>${CATALOG.decors[id].name}</span>
+                    <button onclick="placeDecorFromWarehouse(${idx})" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer">배치</button>
+                  </div>`).join('')}</div>`}
+            </div>
+
+            <!-- Equipment -->
+            <div>
+              <h3 class="font-bold text-violet-200 mb-1.5">⚙️ 보유 장비 (${w.equipment.length})</h3>
+              ${w.equipment.length === 0 ? `<div class="text-slate-500 bg-slate-900/40 rounded-lg p-2.5">보유한 여과기/히터가 없습니다.</div>`
+                : `<div class="space-y-1.5">${w.equipment.map((id, idx) => `
+                  <div class="flex items-center justify-between bg-slate-900/65 p-2 rounded-xl border border-slate-700/40">
+                    <span>${CATALOG.equipment[id].name}</span>
+                    <button onclick="equipFromWarehouse(${idx})" class="px-2.5 py-1 rounded-lg bg-violet-500 hover:bg-violet-400 text-white font-bold cursor-pointer">장착</button>
+                  </div>`).join('')}</div>`}
+            </div>
+
+            <!-- Supplies -->
+            <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+              <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-700/40">
+                <div class="text-slate-400 text-[10px]">기본 사료</div>
+                <div class="font-bold text-white">${w.basicFood}회</div>
+              </div>
+              <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-700/40">
+                <div class="text-slate-400 text-[10px]">고급 먹이</div>
+                <div class="font-bold text-amber-300">${w.premiumFood}회</div>
+              </div>
+              <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-700/40">
+                <div class="text-slate-400 text-[10px]">수질 안정제</div>
+                <div class="font-bold text-teal-300">${w.conditioners}개</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'info') {
+        const tank = getActiveTank();
+        if (!tank) {
+          el.innerHTML = `<div class="text-center py-12 text-slate-400 text-xs">선택된 슬롯에 어항이 없습니다.</div>`;
+          return;
+        }
+        el.innerHTML = `
+          <div class="space-y-4 text-xs">
+            <div class="bg-slate-900/65 rounded-xl p-3 border border-cyan-500/15 space-y-2.5">
+              <h3 class="font-bold text-cyan-200">${tank.name} 환경 상태</h3>
+              <div>
+                <div class="flex justify-between mb-1"><span>💧 수질 청결도</span><span class="font-bold">${Math.round(tank.waterQuality)}%</span></div>
+                <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${tank.waterQuality >= 70 ? 'bg-cyan-400' : tank.waterQuality >= 40 ? 'bg-amber-400' : 'bg-rose-500'}" style="width:${tank.waterQuality}%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span>🦠 이끼 농도</span><span class="font-bold">${Math.round(tank.algae)}%</span></div>
+                <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:${tank.algae}%"></div></div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div class="bg-slate-950/60 rounded-lg p-2 flex justify-between"><span class="text-slate-400">pH</span><span class="font-bold text-cyan-200">${tank.ph.toFixed(2)}</span></div>
+                <div class="bg-slate-950/60 rounded-lg p-2 flex justify-between"><span class="text-slate-400">암모니아</span><span class="font-bold ${tank.ammonia > 1 ? 'text-rose-400' : 'text-emerald-300'}">${tank.ammonia.toFixed(2)}</span></div>
+              </div>
+              <div class="pt-1">
+                <div class="flex justify-between mb-1"><span>🌡️ 히터 목표 수온 ${tank.hasHeater ? '' : '(히터 미장착)'}</span><span class="font-bold text-emerald-300">${tank.targetTemp.toFixed(1)}°C</span></div>
+                <input type="range" min="18" max="32" step="0.5" value="${tank.targetTemp}" ${tank.hasHeater ? '' : 'disabled'} oninput="setTargetTemp(this.value)" class="w-full accent-cyan-400 ${tank.hasHeater ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed'}" />
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-slate-300">🧪 수질 안정제 (보유 ${state.warehouse.conditioners}개)</span>
+                <button onclick="useConditioner()" class="px-2.5 py-1 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold cursor-pointer">투입</button>
+              </div>
+            </div>
+
+            <!-- Placed Decor -->
+            <div class="bg-slate-900/65 rounded-xl p-3 border border-cyan-500/15">
+              <h3 class="font-bold text-emerald-200 mb-2">🌿 배치된 꾸미기 (${tank.placedDecor.length})</h3>
+              ${tank.placedDecor.length === 0 ? `<div class="text-slate-500">배치된 장식이 없습니다.</div>`
+                : `<div class="space-y-1.5">${tank.placedDecor.map(d => `
+                  <div class="flex items-center justify-between bg-slate-950/50 px-2.5 py-1.5 rounded-lg">
+                    <span>${CATALOG.decors[d.id]?.name || d.id}</span>
+                    <button onclick="removeDecorToWarehouse('${d.uid}')" class="text-[10px] px-2 py-0.5 rounded bg-slate-700 hover:bg-rose-500/80 cursor-pointer">회수</button>
+                  </div>`).join('')}</div>`}
+            </div>
+
+            <!-- Creatures List -->
+            <div class="space-y-2">
+              <h3 class="font-bold text-sky-200">🐟 어항 내 생물 (${tank.creatures.length})</h3>
+              ${tank.creatures.length === 0 ? `<div class="text-slate-500 bg-slate-900/40 rounded-lg p-3">창고에서 물고기·새우를 입수해 보세요.</div>`
+                : tank.creatures.map(c => {
+                  const sp = CATALOG.creatures[c.speciesId];
+                  return `
+                    <div class="rounded-xl p-2.5 border ${c.alive ? 'bg-slate-900/65 border-cyan-500/15' : 'bg-rose-950/50 border-rose-500/40'}">
+                      <div class="flex justify-between items-center mb-1">
+                        <span class="font-bold ${c.alive ? 'text-white' : 'text-rose-300 line-through'}">${sp.name} <span class="text-[10px] text-slate-400 font-normal">(${sp.tempMin}~${sp.tempMax}°C)</span></span>
+                        <button onclick="moveCreatureToWarehouse('${c.uid}')" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">${c.alive ? '창고이동' : '제거'}</button>
+                      </div>
+                      ${c.alive ? `
+                        <div class="grid grid-cols-3 gap-2 text-[10px]">
+                          <div>건강 ${Math.round(c.health)}%<div class="h-1.5 bg-slate-800 rounded-full"><div class="h-full bg-emerald-400 rounded-full" style="width:${c.health}%"></div></div></div>
+                          <div>포만 ${Math.round(c.hunger)}%<div class="h-1.5 bg-slate-800 rounded-full"><div class="h-full bg-amber-400 rounded-full" style="width:${c.hunger}%"></div></div></div>
+                          <div>스트레스 ${Math.round(c.stress)}%<div class="h-1.5 bg-slate-800 rounded-full"><div class="h-full bg-rose-400 rounded-full" style="width:${c.stress}%"></div></div></div>
+                        </div>
+                      ` : `<div class="text-[11px] text-rose-300">폐사함 — 수질 악화 방지를 위해 제거해 주세요.</div>`}
+                    </div>
+                  `;
+                }).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================
+    // 9. HTML5 CANVAS RENDERER
+    // =========================================================
+    const canvas = document.getElementById('aquarium-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(320, Math.floor(rect.width * window.devicePixelRatio));
+      canvas.height = Math.max(200, Math.floor(rect.height * window.devicePixelRatio));
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function drawDecor(tank, w, h, subY) {
+      tank.placedDecor.forEach(d => {
+        const x = d.x * w;
+        const kind = CATALOG.decors[d.id]?.kind || 'rock';
+        if (kind === 'rock' || kind === 'dragon') {
+          ctx.save();
+          ctx.fillStyle = kind === 'dragon' ? '#57534e' : '#64748b';
+          ctx.beginPath();
+          ctx.ellipse(x, subY + 4, kind === 'dragon' ? w * 0.055 : w * 0.032, kind === 'dragon' ? h * 0.14 : h * 0.06, -0.15, Math.PI, 0);
+          ctx.fill();
+          ctx.restore();
+        } else if (kind === 'wood') {
+          ctx.save();
+          ctx.strokeStyle = '#5c3a21';
+          ctx.lineWidth = Math.max(6, w * 0.018);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x - w * 0.06, subY + 4);
+          ctx.quadraticCurveTo(x - w * 0.01, subY - h * 0.12, x + w * 0.07, subY - h * 0.16);
+          ctx.stroke();
+          ctx.restore();
+        } else if (kind === 'plant' || kind === 'anubias') {
+          const blades = kind === 'plant' ? 6 : 5;
+          for (let i = 0; i < blades; i++) {
+            const sway = Math.sin(time * 1.4 + i * 0.8 + x) * (w * 0.012);
+            const bh = (kind === 'plant' ? 0.18 + (i % 3) * 0.06 : 0.11 + (i % 2) * 0.03) * h;
+            const bx = x + (i - blades / 2) * (w * 0.014);
+            ctx.save();
+            ctx.strokeStyle = kind === 'plant' ? '#10b981' : '#15803d';
+            ctx.lineWidth = kind === 'plant' ? Math.max(3, w * 0.008) : Math.max(5, w * 0.012);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(bx, subY + 2);
+            ctx.quadraticCurveTo(bx + sway * 0.5, subY - bh * 0.5, bx + sway, subY - bh);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      });
+    }
+
+    function drawCreature(c, w, h) {
+      const sp = CATALOG.creatures[c.speciesId];
+      const px = c.x * w;
+      const py = c.y * h;
+      const dir = c.vx >= 0 ? 1 : -1;
+      const s = sp.size * (w / 700) * 1.15;
+
+      ctx.save();
+      ctx.translate(px, py);
+      if (!c.alive) { ctx.scale(dir, -1); ctx.globalAlpha = 0.55; }
+      else ctx.scale(dir, 1);
+
+      if (sp.type === 'shrimp') {
+        const body = !c.alive ? '#d1d5db' : sp.id === 'cherry_shrimp' ? '#ef4444' : sp.id === 'amano_shrimp' ? '#cbd5e1' : '#f8fafc';
+        ctx.fillStyle = body;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s * 1.1, s * 0.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (sp.id === 'crs_shrimp' && c.alive) {
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(-s * 0.4, -s * 0.4, s * 0.35, s * 0.8);
+          ctx.fillRect(s * 0.25, -s * 0.35, s * 0.3, s * 0.7);
+        }
+        ctx.strokeStyle = body;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(s, -s * 0.1);
+        ctx.lineTo(s * 1.9, -s * 0.6);
+        ctx.stroke();
+      } else {
+        const wag = c.alive ? Math.sin(time * 9 + c.phase) * s * 0.28 : 0;
+        let main = '#38bdf8', accent = '#f43f5e';
+        if (sp.id === 'guppy') { main = '#fbbf24'; accent = '#fb7185'; }
+        else if (sp.id === 'corydoras') { main = '#d6d3d1'; accent = '#78716c'; }
+        else if (sp.id === 'betta') { main = '#8b5cf6'; accent = '#2dd4bf'; }
+        else if (sp.id === 'angelfish') { main = '#e2e8f0'; accent = '#334155'; }
+        else if (sp.id === 'discus') { main = '#f97316'; accent = '#38bdf8'; }
+        if (!c.alive) { main = '#cbd5e1'; accent = '#94a3b8'; }
+
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.8, 0);
+        ctx.lineTo(-s * (sp.id === 'betta' || sp.id === 'guppy' ? 1.85 : 1.45), -s * 0.65 + wag);
+        ctx.lineTo(-s * (sp.id === 'betta' || sp.id === 'guppy' ? 1.85 : 1.45), s * 0.65 + wag);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = main;
+        ctx.beginPath();
+        if (sp.id === 'angelfish' || sp.id === 'discus') ctx.ellipse(0, 0, s * 0.95, s * 0.9, 0, 0, Math.PI * 2);
+        else ctx.ellipse(0, 0, s, s * 0.48, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (sp.id === 'neon_tetra' && c.alive) {
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = s * 0.22;
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.6, s * 0.12);
+          ctx.lineTo(s * 0.2, s * 0.12);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(s * 0.48, -s * 0.12, Math.max(1.5, s * 0.14), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function animate() {
+      time += 0.016;
+      const w = canvas.width;
+      const h = canvas.height;
+      const subY = h * 0.86;
+      const tank = getActiveTank();
+
+      if (!tank) {
+        ctx.fillStyle = '#061822';
+        ctx.fillRect(0, 0, w, h);
+        requestAnimationFrame(animate);
+        return;
+      }
+
+      const q = tank.waterQuality / 100;
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      if (tank.lightOn) {
+        grad.addColorStop(0, q > 0.6 ? '#0e7490' : '#3f6212');
+        grad.addColorStop(0.55, q > 0.6 ? '#0c4a6e' : '#1f3f3a');
+        grad.addColorStop(1, '#082f49');
+      } else {
+        grad.addColorStop(0, '#071c2b');
+        grad.addColorStop(1, '#040d14');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Murky algae overlay
+      const murk = Math.max(0, (1 - q) * 0.3 + (tank.algae / 100) * 0.18);
+      if (murk > 0.02) {
+        ctx.fillStyle = `rgba(65, 110, 45, ${Math.min(0.45, murk)})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // Bubbles
+      if (Math.random() < (tank.filterLevel > 0 ? 0.25 : 0.12)) {
+        bubbles.push({ x: 0.06 + Math.random() * 0.04, y: 0.84, r: 1.5 + Math.random() * 2.5, vy: 0.004 + Math.random() * 0.005 });
+      }
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.45)';
+      ctx.lineWidth = 1.2;
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        const b = bubbles[i];
+        b.y -= b.vy;
+        ctx.beginPath();
+        ctx.arc(b.x * w, b.y * h, b.r * (w / 700), 0, Math.PI * 2);
+        ctx.stroke();
+        if (b.y < 0.03) bubbles.splice(i, 1);
+      }
+
+      drawDecor(tank, w, h, subY);
+
+      // Substrate
+      if (tank.substrate) {
+        const sub = CATALOG.substrates[tank.substrate];
+        const sg = ctx.createLinearGradient(0, subY, 0, h);
+        sg.addColorStop(0, sub.colorTop);
+        sg.addColorStop(1, sub.colorBot);
+        ctx.fillStyle = sg;
+        ctx.fillRect(0, subY, w, h - subY);
+      } else {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.5)';
+        ctx.fillRect(0, subY, w, h - subY);
+      }
+
+      // Foods
+      for (let i = foods.length - 1; i >= 0; i--) {
+        const f = foods[i];
+        f.y += f.vy * 0.016;
+        ctx.fillStyle = f.premium ? '#fb923c' : '#fde68a';
+        ctx.beginPath();
+        ctx.arc(f.x * w, f.y * h, (f.premium ? 3.2 : 2.3) * (w / 700), 0, Math.PI * 2);
+        ctx.fill();
+        if (f.y > 0.85) foods.splice(i, 1);
+      }
+
+      // Creatures
+      tank.creatures.forEach(c => {
+        const sp = CATALOG.creatures[c.speciesId];
+        if (!c.alive) {
+          c.y = Math.max(0.08, c.y - 0.0008);
+        } else {
+          let targetFood = null;
+          if (foods.length > 0 && c.hunger < 92) {
+            let best = 999;
+            foods.forEach(f => {
+              const d = Math.hypot(f.x - c.x, f.y - c.y);
+              if (d < best) { best = d; targetFood = f; }
+            });
+            if (targetFood && best < 0.03) {
+              c.hunger = Math.min(100, c.hunger + (targetFood.premium ? 26 : 14));
+              foods.splice(foods.indexOf(targetFood), 1);
+            }
+          }
+          if (targetFood) {
+            const dx = targetFood.x - c.x, dy = targetFood.y - c.y;
+            const m = Math.hypot(dx, dy) || 1;
+            c.vx += ((dx / m) * 0.06 * sp.speed - c.vx) * 0.1;
+            c.vy += ((dy / m) * 0.05 * sp.speed - c.vy) * 0.1;
+          } else {
+            if (Math.random() < 0.008) c.vx = -c.vx;
+            const minY = sp.zone === 'bottom' ? 0.78 : sp.zone === 'top' ? 0.14 : 0.25;
+            const maxY = sp.zone === 'bottom' ? 0.84 : sp.zone === 'top' ? 0.42 : 0.72;
+            if (c.y < minY) c.vy = 0.015;
+            else if (c.y > maxY) c.vy = -0.015;
+            else c.vy *= 0.96;
+          }
+          c.x += c.vx * 0.016;
+          c.y += c.vy * 0.016;
+          if (c.x < 0.06) { c.x = 0.06; c.vx = Math.abs(c.vx); }
+          if (c.x > 0.94) { c.x = 0.94; c.vx = -Math.abs(c.vx); }
+        }
+        drawCreature(c, w, h);
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = function () {
+      resizeCanvas();
+      updateUI();
+      renderPanel();
+      animate();
+      setInterval(simulationTick, 1000);
+    };
+  </script>
 </body>
 </html>
